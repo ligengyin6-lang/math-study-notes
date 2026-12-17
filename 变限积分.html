@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>变限积分 · 知识点专题讲义</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<style>
+:root{
+  --paper:#fbf8f2;
+  --paper2:#f4eee1;
+  --paper3:#eee5d5;
+  --ink:#1b1a17;
+  --ink2:#3f3b34;
+  --muted:#857d6f;
+  --line:#e2d9c8;
+  --red:#a8402a;
+  --blue:#2a5a74;
+  --green:#3c6b4b;
+  --gold:#93731f;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  font-size:16px;
+  line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:#f0dcc4}
+a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(42,90,116,.3)}
+a:hover{border-bottom-color:var(--blue)}
+
+/* 顶部阅读进度 */
+#progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--red);z-index:99;transition:width .1s linear}
+
+/* 离线提示 */
+#cdnNote{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:98;
+  background:#3a3229;color:#f7efe2;font-size:13px;padding:9px 16px;border-radius:4px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+body.no-katex #cdnNote{display:block}
+
+.wrap{
+  display:grid;
+  grid-template-columns:224px minmax(0,1fr);
+  gap:52px;
+  max-width:1180px;
+  margin:0 auto;
+  padding:0 36px;
+}
+
+/* ---------- 侧边目录 ---------- */
+aside{position:sticky;top:0;height:100vh;padding:52px 0 40px;overflow-y:auto;scrollbar-width:thin}
+.side-title{font-size:11px;letter-spacing:.2em;color:var(--muted);margin:0 0 16px;font-weight:600}
+.toc{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc a{
+  display:flex;gap:9px;align-items:baseline;
+  padding:5px 0 5px 12px;
+  font-size:13.5px;line-height:1.5;color:var(--ink2);
+  border-left:2px solid transparent;border-bottom:none;
+  transition:color .15s,border-color .15s;
+}
+.toc a:hover{color:var(--red)}
+.toc a .idx{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11px;color:var(--muted);min-width:16px}
+.toc a.active{color:var(--red);border-left-color:var(--red);font-weight:600}
+.toc a.active .idx{color:var(--red)}
+.side-foot{margin-top:26px;font-size:12px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:14px}
+.side-foot button{
+  display:block;width:100%;margin-bottom:8px;
+  font:inherit;font-size:12.5px;color:var(--ink2);
+  background:#fff;border:1px solid var(--line);border-radius:3px;
+  padding:6px 10px;cursor:pointer;transition:all .15s;
+}
+.side-foot button:hover{border-color:var(--red);color:var(--red)}
+
+/* ---------- 正文 ---------- */
+main{padding:56px 0 120px;min-width:0}
+.prose{max-width:800px}
+
+/* 头图 */
+.hero{position:relative;padding:8px 0 40px;border-bottom:2px solid var(--ink);margin-bottom:52px}
+.hero .kicker{font-size:11.5px;letter-spacing:.28em;color:var(--red);font-weight:600;margin-bottom:14px}
+.hero h1{
+  font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  font-size:60px;line-height:1.12;margin:0 0 14px;letter-spacing:.02em;font-weight:700;
+}
+.hero .sub{font-size:16px;color:var(--ink2);margin:0;max-width:620px}
+.hero .glyph{
+  position:absolute;right:-6px;top:-28px;font-family:Georgia,"Songti SC",serif;
+  font-size:220px;line-height:1;color:var(--paper3);z-index:-1;user-select:none;
+}
+.hero-lead{
+  margin-top:28px;padding:16px 20px;background:#fff;border:1px solid var(--line);
+  border-left:3px solid var(--ink);border-radius:0 3px 3px 0;font-size:15px;color:var(--ink2);
+}
+
+/* 章节 */
+section.sec{margin-bottom:76px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:26px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sec-head .num{
+  font-family:ui-monospace,"SF Mono",Consolas,monospace;
+  font-size:12px;letter-spacing:.16em;color:var(--red);font-weight:600;
+}
+.sec-head h2{
+  font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  font-size:29px;margin:0;font-weight:700;letter-spacing:.01em;line-height:1.3;
+}
+h3{font-size:16.5px;margin:32px 0 10px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+h3::before{content:"";display:inline-block;width:7px;height:7px;background:var(--red);margin-right:10px;vertical-align:2px}
+p{margin:10px 0}
+strong{font-weight:700;color:#000}
+em{font-style:normal;background:linear-gradient(transparent 62%,#f6e2b8 62%);padding:0 1px}
+ul,ol{padding-left:22px;margin:10px 0}
+li{margin:6px 0}
+
+/* 公式块 */
+.formula{
+  background:var(--paper2);border-left:3px solid var(--red);
+  padding:16px 22px;margin:20px 0;border-radius:0 3px 3px 0;overflow-x:auto;
+}
+.formula .katex-display{margin:0}
+.formula-label{font-size:11.5px;letter-spacing:.14em;color:var(--muted);margin-bottom:6px;font-weight:600}
+
+/* 强调块 */
+.warn,.tip,.note{
+  padding:14px 18px;margin:18px 0;border-radius:0 3px 3px 0;font-size:15px;
+}
+.warn{background:#fdf1ec;border:1px solid #f0d6cc;border-left:3px solid var(--red)}
+.tip{background:#eef4f6;border:1px solid #d6e3e9;border-left:3px solid var(--blue)}
+.note{background:#f3f6ee;border:1px solid #dde6d4;border-left:3px solid var(--green)}
+.warn b,.tip b,.note b{display:inline-block;margin-right:6px}
+.warn b{color:var(--red)}
+.tip b{color:var(--blue)}
+.note b{color:var(--green)}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:#fff}
+th,td{padding:9px 13px;border:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:var(--paper2);font-weight:600;font-size:13px;letter-spacing:.04em;color:var(--ink2);white-space:nowrap}
+tbody tr:nth-child(even){background:#fcfaf5}
+td.c{text-align:center}
+.tbl-wrap{overflow-x:auto}
+
+/* 例题 */
+.ex{background:#fff;border:1px solid var(--line);border-radius:4px;padding:18px 22px 14px;margin:16px 0}
+.ex .ex-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ex .tag{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#fff;background:var(--red);padding:2px 8px;border-radius:2px;letter-spacing:.06em}
+.ex .ex-head .lv{font-size:12px;color:var(--muted)}
+.ex p{margin:6px 0}
+details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+summary{cursor:pointer;color:var(--blue);font-size:13.5px;font-weight:600;list-style:none;user-select:none;letter-spacing:.02em}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";display:inline-block;margin-right:7px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding-top:10px;font-size:15px;color:var(--ink2)}
+details .body p:first-child{margin-top:0}
+
+/* 交互演示 */
+.demo{background:#fff;border:1px solid var(--line);border-radius:5px;padding:18px 20px 14px;margin:22px 0}
+.demo-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.demo-head .t{font-size:14px;font-weight:700;color:var(--ink2)}
+.demo-head .t span{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:8px}
+#areaSvg{width:100%;height:auto;display:block;touch-action:none}
+.demo-ctrl{display:flex;align-items:center;gap:14px;margin-top:10px}
+.demo-ctrl label{font-size:12.5px;color:var(--muted);white-space:nowrap;font-family:ui-monospace,Consolas,monospace}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:3px;background:var(--paper3);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--red);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--red);border:2px solid #fff;cursor:pointer}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;margin-top:14px;overflow:hidden}
+.readout div{background:#fcfaf5;padding:9px 12px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.readout div b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:15px;color:var(--ink);font-weight:600;margin-top:2px}
+
+/* 流程 */
+.flow{margin:22px 0;counter-reset:step}
+.flow-item{position:relative;padding:0 0 20px 46px}
+.flow-item:not(:last-child)::before{
+  content:"";position:absolute;left:15px;top:26px;bottom:0;width:1px;background:var(--line);
+}
+.flow-item .dot{
+  position:absolute;left:0;top:0;width:31px;height:31px;border-radius:50%;
+  background:#fff;border:1px solid var(--red);color:var(--red);
+  display:flex;align-items:center;justify-content:center;
+  font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:700;
+}
+.flow-item h4{margin:4px 0 4px;font-size:15px;font-weight:700}
+.flow-item p{margin:0;font-size:14.5px;color:var(--ink2)}
+
+/* 易错 */
+.traps{list-style:none;padding:0;margin:18px 0;counter-reset:trap}
+.traps li{
+  position:relative;padding:10px 16px 10px 44px;margin:10px 0;
+  background:#fff;border:1px solid var(--line);border-radius:3px;font-size:15px;
+}
+.traps li::before{
+  counter-increment:trap;content:"✕";
+  position:absolute;left:16px;top:10px;color:var(--red);font-weight:700;
+}
+.traps li b{color:var(--red)}
+
+/* 页脚 */
+.foot{margin-top:80px;padding-top:22px;border-top:2px solid var(--ink);font-size:13px;color:var(--muted);line-height:1.9}
+.foot .quote{
+  font-family:"Songti SC","Noto Serif SC",Georgia,serif;
+  font-size:19px;color:var(--ink);line-height:1.7;margin-bottom:14px;
+}
+
+/* 响应式 */
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr;gap:0;padding:0 22px}
+  aside{position:static;height:auto;padding:28px 0 0;border-bottom:1px solid var(--line);margin-bottom:24px}
+  .toc{display:flex;flex-wrap:wrap;gap:2px}
+  .toc a{padding:4px 10px;border-left:none;border:1px solid var(--line);border-radius:3px;font-size:12.5px}
+  .toc a.active{border-color:var(--red);background:#fdf1ec}
+  .side-foot{display:flex;gap:8px;margin-top:14px}
+  .side-foot button{margin-bottom:0}
+  main{padding:20px 0 80px}
+  .hero h1{font-size:42px}
+  .hero .glyph{font-size:150px;top:-10px}
+  .sec-head h2{font-size:24px}
+}
+@media (max-width:560px){
+  .hero h1{font-size:34px}
+  .readout{grid-template-columns:1fr}
+  body{font-size:15.5px}
+}
+
+/* 打印 */
+@media print{
+  #progress,#cdnNote,aside,.demo-ctrl{display:none!important}
+  .wrap{display:block;max-width:none;padding:0}
+  main{padding:0}
+  body{background:#fff;font-size:11.5pt}
+  .hero h1{font-size:34pt}
+  section.sec{page-break-inside:auto;margin-bottom:26px}
+  .ex,.formula,.demo,table{page-break-inside:avoid}
+  details .body{display:block!important}
+  a{color:inherit;border:none}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="cdnNote">公式渲染库未加载（当前离线），页面中的 LaTeX 以原文显示。联网后刷新即可恢复排版。</div>
+
+<div class="wrap">
+<aside>
+  <p class="side-title">目 录</p>
+  <ul class="toc">
+    <li><a href="#s1"><span class="idx">01</span>概念与几何意义</a></li>
+    <li><a href="#s2"><span class="idx">02</span>基本性质</a></li>
+    <li><a href="#s3"><span class="idx">03</span>求导公式</a></li>
+    <li><a href="#s4"><span class="idx">04</span>换元</a></li>
+    <li><a href="#s5"><span class="idx">05</span>函数性态</a></li>
+    <li><a href="#s6"><span class="idx">06</span>极限中的运用</a></li>
+    <li><a href="#s7"><span class="idx">07</span>积分方程</a></li>
+    <li><a href="#s8"><span class="idx">08</span>经典例题</a></li>
+    <li><a href="#s9"><span class="idx">09</span>易错清单</a></li>
+    <li><a href="#s10"><span class="idx">10</span>解题流程速查</a></li>
+  </ul>
+  <div class="side-foot">
+    <button id="expandAll" type="button">展开全部解析</button>
+    <button onclick="window.print()" type="button">打印 / 存为 PDF</button>
+  </div>
+</aside>
+
+<main>
+<div class="prose">
+
+<header class="hero">
+  <div class="glyph">∫</div>
+  <div class="kicker">高 等 数 学 · 一 元 积 分 学 专 题</div>
+  <h1>变限积分</h1>
+  <p class="sub">把"积分"变成一个函数，于是导数、单调性、极值、洛必达这些工具全部可以往上用——这就是它在考研题里几乎无处不在的原因。</p>
+  <div class="hero-lead">
+    一句话抓住核心：<strong>变限积分是"用积分定义的函数"，而它最大的价值在于可以求导</strong>。所有题目最终都归结为两件事——① 正确地把它求导；② 把它当成普通函数去研究。
+  </div>
+</header>
+
+<!-- ================= 01 ================= -->
+<section class="sec" id="s1">
+  <div class="sec-head"><span class="num">01</span><h2>概念与几何意义</h2></div>
+
+  <h3>定义</h3>
+  <p>设函数 $f$ 在区间 $[a,b]$ 上可积，对每个 $x\in[a,b]$，积分 $\int_a^x f(t)\,\mathrm{d}t$ 都有确定的值，于是它定义了 $[a,b]$ 上的一个函数</p>
+  <div class="formula">
+    <div class="formula-label">变上限积分（积分上限函数）</div>
+    $$\Phi(x)=\int_{a}^{x} f(t)\,\mathrm{d}t,\qquad x\in[a,b]$$
+  </div>
+  <p>更一般地，上下限都是 $x$ 的函数时，称为<strong>双变限积分</strong>：</p>
+  <div class="formula">
+    $$F(x)=\int_{\varphi(x)}^{\psi(x)} f(t)\,\mathrm{d}t$$
+  </div>
+
+  <div class="tip">
+    <b>三个必须分清的点</b>
+    <ul style="margin:6px 0 0">
+      <li>上限的 $x$ 是<strong>自变量</strong>，积分变量 $t$ 是<strong>哑变量</strong>，写成 $\int_a^x f(u)\,\mathrm{d}u$ 完全一样。</li>
+      <li>被积表达式里不能出现 $x$——一旦出现（如 $\int_0^x x f(t)\,\mathrm{d}t$），它就是 $x$ 乘一个变限积分，必须先把 $x$ 提到积分号外。</li>
+      <li>变限积分与 $f$ 是否连续无关，只要 $f$ 可积它就有定义；但<strong>能不能求导</strong>才取决于 $f$ 的连续性。</li>
+    </ul>
+  </div>
+
+  <h3>几何意义：面积函数</h3>
+  <p>当 $f\ge 0$ 时，$\Phi(x)$ 就是曲线 $y=f(t)$、$t$ 轴、竖直线 $t=a$ 与 $t=x$ 所围曲边梯形的面积。拖动下面滑块，观察面积随 $x$ 增长的方式：</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="t">面积函数 $\Phi(x)=\int_0^x f(t)\,\mathrm{d}t$<span>拖动滑块改变上限 x</span></div>
+    </div>
+    <svg id="areaSvg" viewBox="0 0 720 348" role="img" aria-label="变上限积分面积演示"></svg>
+    <div class="demo-ctrl">
+      <label>x =</label>
+      <input id="xSlider" type="range" min="0" max="600" value="230" step="1" aria-label="积分上限">
+      <label id="xLabel">2.30</label>
+    </div>
+    <div class="readout">
+      <div>上限 x<b id="rX">—</b></div>
+      <div>被积函数 f(x)（曲线高度 = 增长速度）<b id="rF">—</b></div>
+      <div>面积 Φ(x)<b id="rPhi">—</b></div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:10px 0 2px">x 每向右移动一点，面积增加约 $f(x)\,\mathrm{d}x$。所以<strong>面积的增长速度就是当前曲线的高度</strong>，即 $\Phi'(x)=f(x)$。曲线越高（如波峰处），面积涨得越快；曲线在 $t$ 轴下方时，面积为负增长。</p>
+  </div>
+
+  <h3>为什么要研究它</h3>
+  <p>因为它是<strong>唯一一类"天然带有求导信息"的积分表达式</strong>。题目里出现 $\int_a^x f(t)\,\mathrm{d}t$，等于直接告诉你："这是一个函数，它的导数是 $f(x)$，在 $x=a$ 处取值为 0。" 抓住这两条，绝大多数题就能起手。</p>
+</section>
+
+<!-- ================= 02 ================= -->
+<section class="sec" id="s2">
+  <div class="sec-head"><span class="num">02</span><h2>基本性质：连续、可导、原函数</h2></div>
+
+  <h3>性质 1：可积即可推出连续</h3>
+  <p>若 $f$ 在 $[a,b]$ 上可积，则 $\Phi(x)=\int_a^x f(t)\,\mathrm{d}t$ 在 $[a,b]$ 上<strong>连续</strong>。</p>
+  <div class="formula">
+    $$|\Phi(x+\Delta x)-\Phi(x)|=\left|\int_{x}^{x+\Delta x} f(t)\,\mathrm{d}t\right|\le M\,|\Delta x|\ \longrightarrow 0$$
+  </div>
+  <p>其中 $M$ 是 $|f|$ 的上界（可积必有界）。所以 $\Phi$ 不只是连续，还是<strong>Lipschitz 连续</strong>的——这比连续性更强，说明变限积分绝不会出现"无穷陡"的形态。</p>
+
+  <h3>性质 2：连续即可导（微积分基本定理）</h3>
+  <div class="formula">
+    <div class="formula-label">核心定理</div>
+    $$f \text{ 在 } [a,b] \text{ 上连续}\ \Longrightarrow\ \Phi(x)=\int_a^x f(t)\,\mathrm{d}t \text{ 在 } [a,b] \text{ 上可导，且 } \Phi'(x)=f(x)$$
+  </div>
+  <p>这条定理说明：<strong>连续函数一定存在原函数</strong>，而且变限积分就给出了一个具体构造。这就是"变限积分"与"原函数"之间的桥梁。</p>
+
+  <h3>性质 3：求导结论的边界在哪里</h3>
+  <p>定理的前提是 $f$ <strong>连续</strong>，不能随意减弱。若 $f$ 在 $x_0$ 处有第一类间断点，则：</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead>
+      <tr><th style="width:26%">$f$ 在 $x_0$ 处的情形</th><th style="width:37%">$\Phi$ 在 $x_0$ 处的状态</th><th>结论</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>连续</td>
+        <td>可导，$\Phi'(x_0)=f(x_0)$</td>
+        <td>直接用公式</td>
+      </tr>
+      <tr>
+        <td>跳跃间断：$f(x_0-0)\ne f(x_0+0)$</td>
+        <td>左、右导数都存在但不等：<br>$\Phi'_-(x_0)=f(x_0-0),\ \Phi'_+(x_0)=f(x_0+0)$</td>
+        <td>$\Phi$ 在 $x_0$ <strong>不可导</strong>，但 $\Phi$ 连续</td>
+      </tr>
+      <tr>
+        <td>可去间断：极限存在 $=A$</td>
+        <td>$\Phi'(x_0)=A$</td>
+        <td>$\Phi$ 仍可导，导数等于极限值</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="warn">
+    <b>易被绕晕的推论</b>
+    含有第一类间断点的函数，<strong>在包含该点的区间上不存在原函数</strong>（达布定理：导函数不能有第一类间断点）。所以对这类 $f$，$\int_a^x f(t)\,\mathrm{d}t$ 虽然是连续函数，却<strong>不能</strong>作为 $f$ 的原函数来用。题目问"下列函数在 $[-1,1]$ 上存在原函数的是"，考的就是这一点。
+  </div>
+
+  <h3>性质 4：几个立刻要写出来的默认结论</h3>
+  <ul>
+    <li>$\Phi(a)=0$，$\Phi'(x)=f(x)$（$f$ 连续时）。</li>
+    <li>$f$ 连续时，$\Phi$ 是 $f$ 的原函数中最"规整"的那一个：它的零点在 $x=a$，不带任意常数。</li>
+    <li>若 $f$ 有界，则 $\Phi$ 连续；若 $f$ 连续，则 $\Phi$ 可导；若 $f$ 可导，则 $\Phi$ 二阶可导且 $\Phi''=f'$。逐级抬高一档。</li>
+  </ul>
+</section>
+
+<!-- ================= 03 ================= -->
+<section class="sec" id="s3">
+  <div class="sec-head"><span class="num">03</span><h2>求导公式：全篇的核心</h2></div>
+
+  <p>这是变限积分所有题目的第一手工具，必须做到"看到就能写"。</p>
+
+  <div class="formula">
+    <div class="formula-label">一般公式（$f$ 连续，$\varphi,\psi$ 可导）</div>
+    $$\frac{\mathrm{d}}{\mathrm{d}x}\int_{\varphi(x)}^{\psi(x)} f(t)\,\mathrm{d}t
+      = f\big(\psi(x)\big)\,\psi'(x)-f\big(\varphi(x)\big)\,\varphi'(x)$$
+  </div>
+  <p>口诀：<strong>上限代入乘上限导数，减去下限代入乘下限导数</strong>。记不住负号时想一下"下限往上走，面积是减少的"，符号自然就出来了。</p>
+
+  <h3>常用形式一览</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead>
+      <tr><th style="width:44%">待求导的表达式</th><th>导数</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>$\displaystyle\int_a^{x} f(t)\,\mathrm{d}t$</td><td>$f(x)$</td></tr>
+      <tr><td>$\displaystyle\int_a^{\varphi(x)} f(t)\,\mathrm{d}t$</td><td>$f(\varphi(x))\,\varphi'(x)$</td></tr>
+      <tr><td>$\displaystyle\int_{\psi(x)}^{b} f(t)\,\mathrm{d}t$</td><td>$-f(\psi(x))\,\psi'(x)$</td></tr>
+      <tr><td>$\displaystyle\int_{\varphi(x)}^{\psi(x)} f(t)\,\mathrm{d}t$</td><td>$f(\psi)\psi'-f(\varphi)\varphi'$</td></tr>
+      <tr><td>$\displaystyle x\int_a^{x} f(t)\,\mathrm{d}t$</td><td>$\displaystyle\int_a^{x} f(t)\,\mathrm{d}t+x f(x)$</td></tr>
+      <tr><td>$\displaystyle\left[\int_a^{x} f(t)\,\mathrm{d}t\right]^{2}$</td><td>$\displaystyle 2f(x)\int_a^{x} f(t)\,\mathrm{d}t$</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>三种高频变形（真正的考点）</h3>
+
+  <p><strong>变形一：被积函数里含 $x$，必须先分离。</strong>此时 $x$ 与 $t$ 纠缠在一起，不能直接套公式，要把含 $x$ 的因子提到积分号外，或作变量替换。</p>
+  <div class="formula">
+    $$F(x)=\int_0^x (x-t)f(t)\,\mathrm{d}t
+      =x\int_0^x f(t)\,\mathrm{d}t-\int_0^x t f(t)\,\mathrm{d}t
+      \ \Longrightarrow\ F'(x)=\int_0^x f(t)\,\mathrm{d}t,\quad F''(x)=f(x)$$
+  </div>
+  <p>注意 $x f(x)$ 与另一项的 $x f(x)$ 恰好抵消，这是这类题的典型"消项"现象。</p>
+
+  <p><strong>变形二：作变量替换，把"核"搬到外面。</strong>凡是被积函数是 $f(x-t)$、$f(t/x)$ 之类，先换元化干净：</p>
+  <div class="formula">
+    $$\int_0^x f(x-t)\,\mathrm{d}t \overset{u=x-t}{=} \int_0^x f(u)\,\mathrm{d}u
+      \quad\Longrightarrow\quad \frac{\mathrm{d}}{\mathrm{d}x}\int_0^x f(x-t)\,\mathrm{d}t=f(x)$$
+  </div>
+  <p>同理（常用）：$\displaystyle\int_0^x t f(x-t)\,\mathrm{d}t=x\int_0^x f(u)\,\mathrm{d}u-\int_0^x u f(u)\,\mathrm{d}u$。</p>
+
+  <div class="tip">
+    <b>判断标准</b>
+    看到积分号内出现 $x$，先问一句：<strong>"$x$ 能不能被提到积分号外？"</strong> 能提就提（多项式情形），不能提就换元（$f(x-t)$、$f(xt)$ 情形）。两者都不行，说明这个 $x$ 只能通过整体函数关系处理（如乘积法则）。
+  </div>
+
+  <p><strong>变形三：复合结构。</strong>变限积分套在复合函数里，或上下限本身由方程确定，求导时链式法则一层不能漏：</p>
+  <div class="formula">
+    $$\frac{\mathrm{d}}{\mathrm{d}x}\,e^{\int_0^{x^2} f(t)\mathrm{d}t}
+      =e^{\int_0^{x^2} f(t)\mathrm{d}t}\cdot f(x^2)\cdot 2x$$
+  </div>
+
+  <div class="warn">
+    <b>最典型的丢分点</b>
+    ① 上限是 $\varphi(x)$ 却忘了乘 $\varphi'(x)$；② 下限变动时漏掉负号；③ 上下限都含 $x$ 时只对上限求导。三条都属于"会做但算错"，写题时把公式默写一遍再动笔最稳。
+  </div>
+</section>
+
+<!-- ================= 04 换元 ================= -->
+<section class="sec" id="s4">
+  <div class="sec-head"><span class="num">04</span><h2>换元：把变量请出积分号</h2></div>
+
+  <p>上一节反复强调：积分号里一旦出现 $x$，就不能直接求导。而把 $x$ 或难缠的式子"搬走"的唯一手段，就是<strong>换元</strong>。换元不改变积分的值，只改变积分的"外观"——换完之后，原本不能套公式的式子就变成了标准形式。</p>
+
+  <div class="tip">
+    <b>一句话理解</b>
+    定积分换元 = <strong>换被积函数 + 换微分 + 换上下限</strong>，三件事必须一起做。变限积分里因为上下限含 $x$，第三步最容易出问题，也最容易被跳过。
+  </div>
+
+  <h3>换元的依据</h3>
+  <p>设 $t=g(u)$ 单调可导且 $g'$ 连续，则对任意（含 $x$ 的）上下限成立</p>
+  <div class="formula">
+    $$\int_{\alpha(x)}^{\beta(x)} f(t)\,\mathrm{d}t
+      \overset{t=g(u)}{=}\int_{g^{-1}(\alpha(x))}^{g^{-1}(\beta(x))} f(g(u))\,g'(u)\,\mathrm{d}u$$
+  </div>
+  <p>注意右边上下限里<strong>仍然可以有 $x$</strong>，这是允许的。因为换元只针对积分变量 $t$，积分过程中 $x$ 始终被当作常数，它可以留在上下限里，等换完再对 $x$ 求导。</p>
+
+  <h3>四步法：换元的固定流程</h3>
+  <div class="flow">
+    <div class="flow-item"><span class="dot">1</span><h4>选替换：令 $t=g(u)$（或 $u=h(t)$）</h4><p>目标有两个：要么把 $x$ 从被积函数里消掉，要么把被积函数变成熟悉的标准形。常见选择有 $u=x-t$、$u=t/x$、$t=x\sin\theta$。</p></div>
+    <div class="flow-item"><span class="dot">2</span><h4>换微分：$\mathrm{d}t=g'(u)\,\mathrm{d}u$</h4><p>别忘乘导数。这是"漏项"的高发区，尤其是 $u=x^2-t^2$ 这类带平方的替换。</p></div>
+    <div class="flow-item"><span class="dot">3</span><h4>换上下限：把 $t$ 的两端代进 $t=g(u)$ 反解出 $u$</h4><p>下限 $t=\alpha(x)$ 对应 $u=g^{-1}(\alpha(x))$，上限 $t=\beta(x)$ 对应 $u=g^{-1}(\beta(x))$。这是新旧变量的"对账"，绝对不能省。</p></div>
+    <div class="flow-item"><span class="dot">4</span><h4>整理：确认不再残留 $t$，必要时把 $u$ 改名回 $t$</h4><p>$u$ 只是哑变量，可以改名；但上下限含 $x$ 时改名要避开 $x$，别把自己绕进去。</p></div>
+  </div>
+
+  <div class="warn">
+    <b>变限积分换元的两条铁律</b>
+    ① <strong>换的是 $t$，不是 $x$。</strong>$x$ 是上限里的参数，换元时必须原样保留，绝不能"顺手换掉"。
+    ② <strong>换元后上下限仍含 $x$ 是正常的。</strong>看到 $\int_0^x f(u)\,\mathrm{d}u$ 别以为白换了——它已经从 $\int_0^x f(x-t)\,\mathrm{d}t$ 变成可直接套公式的形式，这一步就成功了。
+  </div>
+
+  <h3>类型 A：核为 $x-t$（最常考）</h3>
+  <p>这是变限积分换元的头号场景。令 $u=x-t$，则 $t=x-u$、$\mathrm{d}t=-\mathrm{d}u$，且 $t=0\Rightarrow u=x$，$t=x\Rightarrow u=0$：</p>
+  <div class="formula">
+    $$\int_0^x f(x-t)\,\mathrm{d}t=\int_{x}^{0} f(u)\,(-\mathrm{d}u)=\int_0^x f(u)\,\mathrm{d}u$$
+  </div>
+  <p>几何解释：把 $f$ 的图像左右翻折后再积分，面积不变，所以两个积分恒等，求导结果自然相同。</p>
+  <p>带权的情形要整体换，不要先拆：</p>
+  <div class="formula">
+    $$\int_0^x t f(x-t)\,\mathrm{d}t
+      =\int_x^0 (x-u)f(u)\,(-\mathrm{d}u)
+      =\int_0^x (x-u)f(u)\,\mathrm{d}u
+      =x\int_0^x f(u)\,\mathrm{d}u-\int_0^x u f(u)\,\mathrm{d}u$$
+  </div>
+  <p>换元之后又冒出"$x$ 乘积分"的结构，接上上一节的拆项法即可——这就是换元与展开的接力。</p>
+
+  <h3>类型 B：核为 $t/x$ 或 $xt$（比例核）</h3>
+  <p>$t$ 与 $x$ 成比例时，令 $u=t/x$，把 $x$ 整体提出来（需 $x\ne 0$，通常配合 $x>0$ 讨论）：</p>
+  <div class="formula">
+    $$\int_0^x f\!\left(\frac{t}{x}\right)\mathrm{d}t
+      \overset{u=t/x}{=}\int_0^1 f(u)\cdot x\,\mathrm{d}u
+      =x\int_0^1 f(u)\,\mathrm{d}u$$
+  </div>
+  <p>换完之后积分值是一个<strong>与 $x$ 无关的常数因子</strong>乘 $x$，求导立刻变简单——这正是命题意图。若核为 $xt$，则令 $u=xt$、$\mathrm{d}t=\mathrm{d}u/x$，上下限从 $[0,1]$ 变为 $[0,x]$：</p>
+  <div class="formula">
+    $$\int_0^1 f(xt)\,\mathrm{d}t=\frac{1}{x}\int_0^x f(u)\,\mathrm{d}u$$
+  </div>
+
+  <h3>类型 C：三角代换（把根式变成标准形）</h3>
+  <p>被积函数含 $\sqrt{x^2-t^2}$ 时用正弦代换，诀窍是<strong>把 $x$ 当作"半径"放进三角里</strong>，换完后上下限变成常数：</p>
+  <div class="formula">
+    $$\int_0^x \sqrt{x^2-t^2}\,\mathrm{d}t
+      \overset{t=x\sin\theta}{=}\int_0^{\pi/2} x\cos\theta\cdot x\cos\theta\,\mathrm{d}\theta
+      =x^2\int_0^{\pi/2}\cos^2\theta\,\mathrm{d}\theta=\frac{\pi}{4}x^2$$
+  </div>
+  <p>根号彻底消失，积分值算出来是 $\frac{\pi}{4}x^2$，再求导得 $\frac{\pi}{2}x$，全程不用处理根式。</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:28%">被积函数形态</th><th style="width:26%">换元</th><th>换元后的上下限（原为 $0$ 到 $x$）</th></tr></thead>
+    <tbody>
+      <tr><td>$f(x-t)$</td><td>$u=x-t$</td><td>$\int_x^0$，反向即 $\int_0^x$</td></tr>
+      <tr><td>$f(t/x)$</td><td>$u=t/x$</td><td>$0\to 1$</td></tr>
+      <tr><td>$f(xt)$</td><td>$u=xt$</td><td>$0\to x$</td></tr>
+      <tr><td>$\sqrt{x^2-t^2}$</td><td>$t=x\sin\theta$</td><td>$0\to \pi/2$</td></tr>
+      <tr><td>$\sqrt{x^2+t^2}$</td><td>$t=x\tan\theta$</td><td>$0\to \pi/4$</td></tr>
+      <tr><td>$t\,f(x^2-t^2)$</td><td>$u=x^2-t^2$</td><td>$x^2\to 0$，反向即 $\int_0^{x^2}$</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>例题：换元的完整书写</h3>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 A</span><span class="lv">核为 $x-t$ · 换元后再拆项</span></div>
+    <p>设 $f$ 连续，$\displaystyle F(x)=\int_0^x t f(x-t)\,\mathrm{d}t$，求 $F'(x)$。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p><strong>① 换元。</strong>令 $u=x-t$，则 $t=x-u$，$\mathrm{d}t=-\mathrm{d}u$；$t=0\Rightarrow u=x$，$t=x\Rightarrow u=0$。</p>
+        <p>$$F(x)=\int_{x}^{0}(x-u)f(u)\,(-\mathrm{d}u)=\int_0^x (x-u)f(u)\,\mathrm{d}u$$</p>
+        <p><strong>② 拆项。</strong>把含 $x$ 的部分提到积分号外：</p>
+        <p>$$F(x)=x\int_0^x f(u)\,\mathrm{d}u-\int_0^x u f(u)\,\mathrm{d}u$$</p>
+        <p><strong>③ 求导。</strong></p>
+        <p>$$F'(x)=\left[\int_0^x f(u)\,\mathrm{d}u+x f(x)\right]-x f(x)=\int_0^x f(t)\,\mathrm{d}t$$</p>
+        <p>$xf(x)$ 与 $-xf(x)$ 相消是固定套路。若再求一次导，$F''(x)=f(x)$。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 B</span><span class="lv">换元后上限变成 $x^2$</span></div>
+    <p>设 $f$ 连续，$\displaystyle F(x)=\int_0^x t f(x^2-t^2)\,\mathrm{d}t$，求 $F'(x)$。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>令 $u=x^2-t^2$，则 $\mathrm{d}u=-2t\,\mathrm{d}t$，即 $t\,\mathrm{d}t=-\frac12\mathrm{d}u$。</p>
+        <p>上下限：$t=0\Rightarrow u=x^2$；$t=x\Rightarrow u=0$。于是</p>
+        <p>$$F(x)=\int_{x^2}^{0} f(u)\left(-\frac12\right)\mathrm{d}u=\frac12\int_0^{x^2} f(u)\,\mathrm{d}u$$</p>
+        <p>此时已是标准变限积分，用链式法则：</p>
+        <p>$$F'(x)=\frac12 f(x^2)\cdot 2x=x f(x^2)$$</p>
+        <p>要点：换元把"$t$ 与 $x$ 纠缠"变成了"上限是 $x^2$ 的普通变限积分"，上限的导数 $2x$ 到求导那一步才登场。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 C</span><span class="lv">对称性 · 证明与求导</span></div>
+    <p>设 $f$ 连续，证明 $\displaystyle\int_0^x f(t)\,\mathrm{d}t=\int_0^x f(x-t)\,\mathrm{d}t$；并求 $\displaystyle F(x)=\int_0^x\big[f(t)+f(x-t)\big]\mathrm{d}t$ 的导数。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>令 $u=x-t$，则 $\mathrm{d}t=-\mathrm{d}u$，$t:0\to x$ 对应 $u:x\to 0$：</p>
+        <p>$$\int_0^x f(x-t)\,\mathrm{d}t=\int_x^0 f(u)(-\mathrm{d}u)=\int_0^x f(u)\,\mathrm{d}u$$</p>
+        <p>两式相等，说明"在 $[0,x]$ 上积分与方向无关"。</p>
+        <p>于是 $F(x)=2\displaystyle\int_0^x f(t)\,\mathrm{d}t$，故 $F'(x)=2f(x)$。</p>
+        <p>考法提醒：题目给 $\int_0^x f(x-t)\mathrm{d}t$ 让你求导，答案就是 $f(x)$，别被形式唬住。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 D</span><span class="lv">三角代换 · 上下限变常数</span></div>
+    <p>设 $x>0$，$\displaystyle F(x)=\int_0^{x}\sqrt{x^2-t^2}\,\mathrm{d}t$，求 $F(x)$ 与 $F'(x)$。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>令 $t=x\sin\theta$（$x>0$ 保证单调），$\mathrm{d}t=x\cos\theta\,\mathrm{d}\theta$。</p>
+        <p>上下限：$t=0\Rightarrow\theta=0$；$t=x\Rightarrow\theta=\frac{\pi}{2}$。于是</p>
+        <p>$$F(x)=\int_0^{\pi/2}\sqrt{x^2-x^2\sin^2\theta}\cdot x\cos\theta\,\mathrm{d}\theta
+          =x^2\int_0^{\pi/2}\cos^2\theta\,\mathrm{d}\theta=\frac{\pi}{4}x^2$$</p>
+        <p>这里用了 $\displaystyle\int_0^{\pi/2}\cos^2\theta\,\mathrm{d}\theta=\frac{\pi}{4}$。故</p>
+        <p>$$F'(x)=\frac{\pi}{2}x$$</p>
+        <p>若硬套求导公式，$\sqrt{x^2-x^2}=0$ 那一项虽消失，但剩下的 $\int_0^x \frac{x}{\sqrt{x^2-t^2}}\mathrm{d}t$ 是瑕积分，很难处理。先换元把 $x$ 变成系数，才是正解。</p>
+      </div>
+    </details>
+  </div>
+
+  <h3>什么时候换元、什么时候直接展开</h3>
+  <p>两条路都能消掉 $x$，选错会白算。判断依据是<strong>$x$ 与 $t$ 的结合方式</strong>：</p>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:36%">形态</th><th style="width:26%">优先做法</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>$(x-t)^k f(t)$，$k$ 较小</td><td>直接展开</td><td>展开成 $x$ 的多项式乘变限积分，项数可控</td></tr>
+      <tr><td>$f(x-t)$、$f(t/x)$、$f(xt)$</td><td>换元</td><td>$x$ 在函数符号内部，展开无从下手</td></tr>
+      <tr><td>$t\,f(x-t)$ 型</td><td>先换元，再展开</td><td>换元后自然出现"$x$ 乘积分"的结构</td></tr>
+      <tr><td>含 $\sqrt{x^2\pm t^2}$</td><td>三角代换</td><td>消根号，上下限还可能变成常数</td></tr>
+      <tr><td>$f(x^2-t^2)$ 配 $t\,\mathrm{d}t$</td><td>换元 $u=x^2-t^2$</td><td>微分恰好凑成 $t\,\mathrm{d}t$，一步到位</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>换元的五个易错点</h3>
+  <ol class="traps">
+    <li><b>换了被积函数，忘了换上下限。</b>出现频率最高的一条，尤其是上下限含 $x$ 时，很多人只换 $f$ 和 $\mathrm{d}t$ 就交卷。</li>
+    <li><b>忘乘 $\mathrm{d}t=g'(u)\,\mathrm{d}u$ 里的导数。</b>如 $u=x^2-t^2$ 漏掉系数 $\frac12$，结果整体差一个因子。</li>
+    <li><b>把 $x$ 也当变量换掉。</b>换元是对 $t$ 做的，$x$ 是参数，全过程保持不变。</li>
+    <li><b>上下限颠倒后漏补负号。</b>$\int_x^0 \cdots(-\mathrm{d}u)$ 中，负号与反向积分会互相抵消，一步一步写清再化简。</li>
+    <li><b>用了非单调的替换。</b>如 $u=t^2$ 在 $t$ 跨过 $0$ 时不单调，必须分段；变限积分里优先选线性或三角函数替换。</li>
+  </ol>
+
+  <div class="note">
+    <b>十秒钟自检法</b>
+    换元写完，随手取一个具体值（如 $x=1$）粗略估算换元前后的积分值，两者应当相等。不等就说明上下限或微分换错了。这一步能拦住绝大多数低级错误。
+  </div>
+</section>
+
+<!-- ================= 05 ================= -->
+<section class="sec" id="s5">
+  <div class="sec-head"><span class="num">05</span><h2>把它当函数：性态研究</h2></div>
+
+  <p>设 $f$ 连续，$F(x)=\int_0^x f(t)\,\mathrm{d}t$。因为 $F'=f$、$F''=f'$，所以 $f$ 的性质会"翻译"成 $F$ 的性质，这张对照表是画图题、选择题的命门。</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead>
+      <tr><th style="width:40%">$f$ 的性质</th><th>$F(x)=\int_0^x f(t)\,\mathrm{d}t$ 的性质</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>$f$ 连续</td><td>$F$ 可导，且 $F'(x)=f(x)$；$F(0)=0$</td></tr>
+      <tr><td>$f$ 是奇函数</td><td>$F$ 是偶函数</td></tr>
+      <tr><td>$f$ 是偶函数</td><td>$F$ 是奇函数</td></tr>
+      <tr><td>$f$ 非负（且不恒为 0）</td><td>$F$ 单调递增（严格）</td></tr>
+      <tr><td>$f$ 在 $x_0$ 变号</td><td>$F$ 在 $x_0$ 取极值</td></tr>
+      <tr><td>$f(x_0)=0$</td><td>$F'(x_0)=0$，$x_0$ 是 $F$ 的驻点</td></tr>
+      <tr><td>$f$ 单调递增</td><td>$F$ 是凸函数（$F''=f'\ge 0$）</td></tr>
+      <tr><td>$f$ 以 $T$ 为周期，且 $\int_0^T f=0$</td><td>$F$ 也以 $T$ 为周期</td></tr>
+      <tr><td>$f$ 以 $T$ 为周期，$\int_0^T f=A\ne 0$</td><td>$F(x)-\dfrac{A}{T}x$ 以 $T$ 为周期，$F$ 无界</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>奇偶性的严格证明（结论要背，证明要会）</h3>
+  <p>设 $f$ 为奇函数（连续，区间对称），$F(x)=\int_0^x f(t)\,\mathrm{d}t$。对 $F(-x)$ 作换元 $t=-u$：</p>
+  <div class="formula">
+    $$F(-x)=\int_0^{-x} f(t)\,\mathrm{d}t=\int_0^{x} f(-u)\,(-\mathrm{d}u)=-\int_0^x f(-u)\,\mathrm{d}u=\int_0^x f(u)\,\mathrm{d}u=F(x)$$
+  </div>
+  <p>最后一步用了 $f(-u)=-f(u)$。故 $F$ 为偶函数。$f$ 为偶函数时同理得 $F$ 为奇函数。</p>
+
+  <div class="warn">
+    <b>陷阱：下限必须是 0</b>
+    $f$ 为偶函数时，$\int_0^x f$ 是奇函数；但 $\int_a^x f$（$a\ne 0$）等于 $\int_a^0 f+\int_0^x f$，多了一个<strong>非零常数</strong>，不再是奇函数。所以"偶函数的原函数中只有一个奇函数"，就是 $\int_0^x f$。
+  </div>
+
+  <h3>周期性的处理套路</h3>
+  <p>对周期函数，不要指望 $F$ 也周期，要算清楚 $F$ 在一个周期上"净增加"多少：</p>
+  <div class="formula">
+    $$F(x+T)-F(x)=\int_x^{x+T} f(t)\,\mathrm{d}t \overset{t=u+x}{=}\int_0^{T} f(u+x)\,\mathrm{d}u=\int_0^T f(u)\,\mathrm{d}u$$
+  </div>
+  <p>右侧是与 $x$ 无关的常数。于是：这个常数为 0 时 $F$ 以 $T$ 为周期；不为 0 时 $F$ 呈"周期波动 + 线性漂移"的形态，无形如 $F(x)=\frac{x}{T}\int_0^T f+\text{周期函数}$。</p>
+
+  <h3>有界性与零点</h3>
+  <ul>
+    <li>若 $|f|\le M$，则 $|F(x)|\le M|x|$（从 0 出发）；这是估计阶数时的常用手段。</li>
+    <li>$F$ 的零点个数问题：因为 $F$ 的增减由 $f$ 的符号控制，通常先画 $f$ 的符号表，再判断 $F$ 在每个单调段上是否有零点，配合 $F(0)=0$ 与极限行为。</li>
+  </ul>
+</section>
+
+<!-- ================= 06 ================= -->
+<section class="sec" id="s6">
+  <div class="sec-head"><span class="num">06</span><h2>极限中的变限积分</h2></div>
+
+  <p>考研里变限积分出现频率最高的场景就是求极限。套路固定，三步走。</p>
+
+  <h3>主线一：洛必达法则</h3>
+  <p>见到 $\dfrac{0}{0}$ 型且分子含变限积分，直接洛必达——求导那一步恰好把积分"消掉"，换成被积函数在上限处的值：</p>
+  <div class="formula">
+    $$\lim_{x\to 0}\frac{\int_0^{x}(e^{t^2}-1)\,\mathrm{d}t}{x^3}
+      \overset{\text{洛必达}}{=}\lim_{x\to 0}\frac{e^{x^2}-1}{3x^2}
+      =\lim_{x\to 0}\frac{x^2}{3x^2}=\frac13$$
+  </div>
+  <p>使用前提照旧：$\frac00$ 或 $\frac{\infty}{\infty}$、分子分母在去心邻域内可导、分母导数不为 0、导数之比的极限存在（或为无穷）。变限积分要可导，就要 $f$ 连续——题目没说连续时，先补一句"由连续性"。</p>
+
+  <h3>主线二：阶的估计（"积分使阶数加一"）</h3>
+  <p>若 $x\to 0$ 时 $f(x)\sim c\,x^{m}$（$f$ 连续且不变号），则</p>
+  <div class="formula">
+    $$\int_0^x f(t)\,\mathrm{d}t \sim \frac{c}{m+1}x^{m+1}$$
+  </div>
+  <p>常用结论（$x\to 0$）：</p>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:34%">被积函数</th><th>变限积分</th></tr></thead>
+    <tbody>
+      <tr><td>$\sin x\sim x$</td><td>$\displaystyle\int_0^x \sin t\,\mathrm{d}t\sim \frac{x^2}{2}$</td></tr>
+      <tr><td>$e^x-1\sim x$</td><td>$\displaystyle\int_0^x (e^t-1)\,\mathrm{d}t\sim \frac{x^2}{2}$</td></tr>
+      <tr><td>$\ln(1+x)\sim x$</td><td>$\displaystyle\int_0^x \ln(1+t)\,\mathrm{d}t\sim \frac{x^2}{2}$</td></tr>
+      <tr><td>$1-\cos x\sim \frac{x^2}{2}$</td><td>$\displaystyle\int_0^x (1-\cos t)\,\mathrm{d}t\sim \frac{x^3}{6}$</td></tr>
+      <tr><td>$x-\sin x\sim \frac{x^3}{6}$</td><td>$\displaystyle\int_0^x (t-\sin t)\,\mathrm{d}t\sim \frac{x^4}{24}$</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>主线三：中值定理与夹逼</h3>
+  <p>积分中值定理给出 $\displaystyle\int_0^x f(t)\,\mathrm{d}t=x f(\xi)$，其中 $\xi$ 介于 $0$ 与 $x$ 之间。当 $f$ 连续且 $f(0)\ne 0$ 时，两边同除 $x$ 取极限立刻得到 $\displaystyle\int_0^x f(t)\,\mathrm{d}t\sim f(0)\,x$。这条结论在判断阶数时比洛必达更快。</p>
+
+  <div class="warn">
+    <b>"等价无穷小能不能搬进积分号"</b>
+    只有当 $f\sim g$ 且 $g$ 在 $0$ 的邻域内<strong>不变号</strong>时，才能保证 $\int_0^x f\sim\int_0^x g$（依据是 $\left|\int_0^x(f-g)\right|\le\int_0^x|f-g|=o\!\left(\int_0^x|g|\right)$）。若 $g$ 变号、或被积函数本身含 $x$（如 $\int_0^x \sin(xt)\,\mathrm{d}t$），一律不能直接换，必须先化简、换元或直接洛必达。拿不准就洛必达，永远不会错。
+  </div>
+
+  <div class="tip">
+    <b>解题模板（求 $\displaystyle\lim_{x\to0}\frac{\int_0^{\varphi(x)}f(t)\mathrm{d}t}{g(x)}$）</b>
+    ① 验证 $\frac00$；② 洛必达，分子变 $f(\varphi(x))\varphi'(x)$；③ 用等价无穷小化简；④ 若仍为 $\frac00$，再洛必达一次。注意每次求导后都要重新检验型。
+  </div>
+</section>
+
+<!-- ================= 07 ================= -->
+<section class="sec" id="s7">
+  <div class="sec-head"><span class="num">07</span><h2>积分方程与微分方程</h2></div>
+
+  <p>题目把未知函数 $f$ 藏在积分号里，考察的其实是"求导消积分"这一动作。标准三步：</p>
+
+  <div class="flow">
+    <div class="flow-item"><span class="dot">1</span><h4>先代特殊值取初值</h4><p>通常令 $x=a$（下限），让积分项整体为 0，从而得到 $f(a)$ 的值。这一步不能省，否则解微分方程时定不出常数。</p></div>
+    <div class="flow-item"><span class="dot">2</span><h4>两边求导，消去积分号</h4><p>含 $\int_a^x f(t)\mathrm{d}t$ 的式子求导一次即可；含 $\int_a^x (x-t)f(t)\mathrm{d}t$ 的，先拆成两项，可能要<strong>求导两次</strong>才把积分消干净。</p></div>
+    <div class="flow-item"><span class="dot">3</span><h4>解方程并回代检验</h4><p>得到 $f$ 的微分方程后求解，再把结果代回原积分式核对，确认没有增解、没有漏掉定义域限制。</p></div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">示范</span><span class="lv">积分方程 → 一阶线性方程</span></div>
+    <p>设 $f$ 连续，且 $\displaystyle f(x)=e^{x}+\int_0^x f(t)\,\mathrm{d}t$，求 $f(x)$。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>① 令 $x=0$：$f(0)=e^0+0=1$。</p>
+        <p>② 两边求导（右端变限积分可导，因 $f$ 连续）：$f'(x)=e^{x}+f(x)$，即 $f'-f=e^{x}$。</p>
+        <p>③ 解一阶线性方程：齐次解 $Ce^{x}$；因右端 $e^x$ 与齐次解同型，设特解 $y=Axe^{x}$，代入得 $A=1$。故 $f(x)=(x+C)e^{x}$。</p>
+        <p>④ 由 $f(0)=1$ 得 $C=1$，所以 $f(x)=(x+1)e^{x}$。</p>
+        <p>回代检验：$\int_0^x (t+1)e^{t}\,\mathrm{d}t=\left[t e^{t}\right]_0^x=x e^{x}$，于是 $e^x+xe^{x}=(x+1)e^x$，成立。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="warn">
+    <b>两个高频坑</b>
+    ① 忘了取初值，答案里留着未知常数；② 原式是等式，<strong>求导后等价性可能变弱</strong>（只得到必要条件），所以最后必须回代验证，尤其当解出多个分支时。
+  </div>
+</section>
+
+<!-- ================= 08 ================= -->
+<section class="sec" id="s8">
+  <div class="sec-head"><span class="num">08</span><h2>经典例题</h2></div>
+  <p>十道题覆盖上述全部套路，建议先自己写，再展开对照。</p>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 1</span><span class="lv">双变限求导 · 基础</span></div>
+    <p>设 $f$ 连续，$\displaystyle F(x)=\int_{\sin x}^{x^{2}} e^{t^{2}}\,\mathrm{d}t$，求 $F'(x)$。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>直接用一般公式，上限代入乘上限导数，减去下限代入乘下限导数：</p>
+        <p>$$F'(x)=e^{(x^2)^2}\cdot 2x-e^{\sin^2 x}\cdot \cos x=2x\,e^{x^{4}}-\cos x\,e^{\sin^{2}x}$$</p>
+        <p>两个易错点都在这里：$e^{t^2}$ 在上限 $t=x^2$ 处要写成 $e^{x^4}$；下限 $\sin x$ 求导是 $\cos x$，前面带负号。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 2</span><span class="lv">被积函数含 x · 拆项</span></div>
+    <p>设 $f$ 连续，$\displaystyle F(x)=\int_0^x (x-t)f(t)\,\mathrm{d}t$，求 $F'(x)$ 与 $F''(x)$；若 $f\ge 0$，判断 $F$ 的单调性与凹凸性。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>先把 $x$ 提出积分号：$F(x)=x\int_0^x f(t)\,\mathrm{d}t-\int_0^x tf(t)\,\mathrm{d}t$。</p>
+        <p>用乘积法则求导：$F'(x)=\left[\int_0^x f(t)\mathrm{d}t+x f(x)\right]-x f(x)=\displaystyle\int_0^x f(t)\,\mathrm{d}t$。</p>
+        <p>再求导：$F''(x)=f(x)$。</p>
+        <p>若 $f\ge 0$，则 $F'(x)=\int_0^x f\ge 0$（$x>0$ 时严格大于 0），$F$ 单调递增；$F''=f\ge 0$，$F$ 为凸函数。又 $F(0)=0$，故 $x>0$ 时 $F(x)>0$。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 3</span><span class="lv">换元化核 · 高频</span></div>
+    <p>设 $f$ 连续，$\displaystyle F(x)=\int_0^x f(x-t)\,\mathrm{d}t$，求 $F'(x)$。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>被积函数含 $x$，直接求导是错的。令 $u=x-t$，则 $\mathrm{d}t=-\mathrm{d}u$，$t:0\to x$ 对应 $u:x\to 0$：</p>
+        <p>$$F(x)=\int_x^0 f(u)\,(-\mathrm{d}u)=\int_0^x f(u)\,\mathrm{d}u$$</p>
+        <p>于是 $F'(x)=f(x)$。</p>
+        <p>直观理解：$F(x)$ 是把 $f$ 的图像在 $[0,x]$ 上"镜像平移"后积分，面积不变，所以它就是普通的变上限积分。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 4</span><span class="lv">洛必达 · 极限</span></div>
+    <p>求 $\displaystyle\lim_{x\to 0}\frac{\int_0^{x}\ln(1+t^{3})\,\mathrm{d}t}{x^{4}}$。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>$\frac00$ 型，洛必达（分子、分母均可导，被积函数在 0 附近连续）：</p>
+        <p>$$\lim_{x\to0}\frac{\ln(1+x^{3})}{4x^{3}}=\lim_{x\to0}\frac{x^{3}}{4x^{3}}=\frac14$$</p>
+        <p>此处用了 $\ln(1+u)\sim u$。注意：分子求导后是 $\ln(1+x^3)\cdot 1$，上限导数这一项不能漏。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 5</span><span class="lv">定参数 · 阶的估计</span></div>
+    <p>已知 $\displaystyle\lim_{x\to 0}\frac{\int_0^{x}\ln(1+t^{3})\,\mathrm{d}t}{x^{a}}=c\ne 0$，求常数 $a$ 与 $c$。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>由"积分使阶数加一"，$\int_0^x\ln(1+t^3)\mathrm{d}t\sim \frac{x^{4}}{4}$，故 $a=4$，$c=\frac14$。</p>
+        <p>规范写法（洛必达）：分子求导得 $\ln(1+x^{3})\sim x^{3}$，分母求导得 $a x^{a-1}$，故</p>
+        <p>$$\lim_{x\to0}\frac{x^{3}}{a x^{a-1}}=\lim_{x\to0}\frac{1}{a}x^{4-a}$$</p>
+        <p>要使其为非零有限数，必须 $4-a=0$，即 $a=4$，此时极限 $c=\frac14$。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 6</span><span class="lv">单调性 · 极值</span></div>
+    <p>设 $\displaystyle F(x)=\int_0^{x}(t-1)e^{-t}\,\mathrm{d}t$，求 $F$ 的单调区间与极值。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>被积函数连续，故 $F'(x)=(x-1)e^{-x}$。</p>
+        <p>因为 $e^{-x}>0$，所以 $F'$ 的符号由 $x-1$ 决定：$x<1$ 时 $F'<0$，$F$ 递减；$x>1$ 时 $F'>0$，$F$ 递增。</p>
+        <p>$x=1$ 为极小值点。求极小值：由分部积分，$F$ 的一个原函数为 $-te^{-t}$，于是</p>
+        <p>$$F(1)=\left[-te^{-t}\right]_0^{1}=-\frac{1}{e}$$</p>
+        <p>又 $F(x)=-xe^{-x}$，当 $x\to+\infty$ 时 $F\to 0^{-}$，故 $F$ 在 $[1,+\infty)$ 上递增且有上确界 0，最小值就是 $-\frac1e$。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 7</span><span class="lv">奇偶性证明</span></div>
+    <p>设 $f$ 为连续奇函数，证明 $\displaystyle F(x)=\int_0^x f(t)\,\mathrm{d}t$ 为偶函数；并说明 $f$ 为偶函数时 $F$ 为奇函数。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>$f$ 为奇函数时，作换元 $t=-u$：</p>
+        <p>$$F(-x)=\int_0^{-x}f(t)\mathrm{d}t=\int_0^{x}f(-u)(-\mathrm{d}u)=-\int_0^x f(-u)\mathrm{d}u=\int_0^x f(u)\mathrm{d}u=F(x)$$</p>
+        <p>中间关键一步：$f$ 为奇函数给出 $f(-u)=-f(u)$，负负得正。故 $F$ 为偶函数。</p>
+        <p>$f$ 为偶函数时同样计算，由 $f(-u)=f(u)$ 得 $F(-x)=-F(x)$，即 $F$ 为奇函数。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 8</span><span class="lv">含绝对值 · 分段</span></div>
+    <p>设 $\displaystyle F(x)=\int_0^{x}|t-1|\,\mathrm{d}t$，求 $F(x)$ 的分段表达式，并讨论 $F$ 在 $x=1$ 处的可导性。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>当 $x\le 1$ 时，$|t-1|=1-t$，故 $F(x)=\int_0^x (1-t)\mathrm{d}t=x-\dfrac{x^{2}}{2}$。</p>
+        <p>当 $x>1$ 时，在 $[0,1]$ 上取 $1-t$，在 $[1,x]$ 上取 $t-1$：</p>
+        <p>$$F(x)=\frac12+\int_1^x (t-1)\mathrm{d}t=\frac12+\frac{(x-1)^{2}}{2}$$</p>
+        <p>可导性：被积函数 $|t-1|$ 在 $t=1$ 处<strong>连续</strong>（只是不可导），所以 $F$ 在 $x=1$ 处可导，且 $F'(1)=|1-1|=0$。直接验证：左导数 $\left(1-x\right)\big|_{x=1}=0$，右导数 $(x-1)\big|_{x=1}=0$，相等。</p>
+        <p>结论：被积函数连续（哪怕有"折点"）就足以保证变限积分可导；被积函数的不可导点不会传递给变限积分。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 9</span><span class="lv">周期性</span></div>
+    <p>设 $f$ 连续且以 $T$ 为周期，证明 $\displaystyle F(x)=\int_0^x f(t)\,\mathrm{d}t$ 满足 $F(x+T)-F(x)=\int_0^T f(t)\,\mathrm{d}t$（与 $x$ 无关），并由此说明 $F$ 何时以 $T$ 为周期。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>$$F(x+T)-F(x)=\int_x^{x+T}f(t)\,\mathrm{d}t$$</p>
+        <p>令 $t=u+x$，则 $\mathrm{d}t=\mathrm{d}u$，$t:x\to x+T$ 对应 $u:0\to T$：</p>
+        <p>$$\int_x^{x+T}f(t)\mathrm{d}t=\int_0^{T}f(u+x)\,\mathrm{d}u=\int_0^{T}f(u)\,\mathrm{d}u$$</p>
+        <p>最后一步用了 $f$ 的 $T$-周期性。右端是常数，故差值恒定。</p>
+        <p>推论：若 $\int_0^T f=0$，则 $F(x+T)=F(x)$，$F$ 也以 $T$ 为周期；若 $\int_0^T f=A\ne 0$，则 $F$ 无界，$F(x)-\frac{A}{T}x$ 才以 $T$ 为周期。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 10</span><span class="lv">零点定理 · 证明</span></div>
+    <p>设 $f$ 在 $[0,1]$ 上连续，且 $\displaystyle\int_0^1 f(t)\,\mathrm{d}t=1$。证明：存在 $\xi\in(0,1)$，使 $\displaystyle\int_0^{\xi} f(t)\,\mathrm{d}t=\frac12$。</p>
+    <details>
+      <summary>查看解析</summary>
+      <div class="body">
+        <p>构造辅助函数 $G(x)=\displaystyle\int_0^x f(t)\,\mathrm{d}t-\frac12$，$x\in[0,1]$。</p>
+        <p>因为 $f$ 连续，变限积分可导，故 $G$ 在 $[0,1]$ 上连续。端点值：</p>
+        <p>$$G(0)=0-\frac12=-\frac12<0,\qquad G(1)=\int_0^1 f(t)\mathrm{d}t-\frac12=\frac12>0$$</p>
+        <p>由零点定理，存在 $\xi\in(0,1)$ 使 $G(\xi)=0$，即 $\displaystyle\int_0^{\xi}f(t)\mathrm{d}t=\frac12$。</p>
+        <p>套路总结：凡是"要证明某个变限积分等于某个常数"，就把它減去常数构造辅助函数，再用零点定理／介值定理。端点值由积分条件提供。</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= 09 ================= -->
+<section class="sec" id="s9">
+  <div class="sec-head"><span class="num">09</span><h2>易错清单</h2></div>
+  <p>下面八条几乎覆盖了这道题型的全部失分来源，考前逐条对照。</p>
+  <ol class="traps">
+    <li><b>漏乘上限导数。</b>$\frac{\mathrm{d}}{\mathrm{d}x}\int_0^{x^2}f=\;f(x^2)\cdot 2x$，不是 $f(x^2)$。链式法则这一层最容易漏。</li>
+    <li><b>下限变动漏负号。</b>$\frac{\mathrm{d}}{\mathrm{d}x}\int_{x}^{1}f=-f(x)$，符号写反直接错。</li>
+    <li><b>上下限都含 $x$ 时只算一半。</b>必须两项相减，且各自代各自的导数。</li>
+    <li><b>被积函数含 $x$ 却直接套公式。</b>$\int_0^x (x-t)f(t)\mathrm{d}t$ 先拆成两项再求导；$\int_0^x f(x-t)\mathrm{d}t$ 先换元 $u=x-t$。</li>
+    <li><b>把 $f$ 的间断点当成可导点。</b>$f$ 有跳跃间断时，变限积分在该点<strong>不可导</strong>，只有左右导数存在且不等。</li>
+    <li><b>误以为"偶函数的任意原函数都是奇函数"。</b>只有 $\int_0^x f$ 是奇函数，$\int_a^x f$ 带常数项，不是。</li>
+    <li><b>把周期函数的积分也当周期函数。</b>只有当 $\int_0^T f=0$ 时才对，否则会出现线性漂移。</li>
+    <li><b>滥用"积分号内等价替换"。</b>被积函数变号、或含 $x$ 时不能直接换，先换元或直接洛必达。</li>
+  </ol>
+</section>
+
+<!-- ================= 10 ================= -->
+<section class="sec" id="s10">
+  <div class="sec-head"><span class="num">10</span><h2>解题流程速查</h2></div>
+
+  <h3>拿到题先问三句</h3>
+  <div class="flow">
+    <div class="flow-item"><span class="dot">Q1</span><h4>积分号里有没有 $x$？</h4><p>有 → 先分离：能提出来就提（乘性因子），提不出来就换元（$f(x-t)$、$f(xt)$ 型）。没有 → 直接套求导公式。</p></div>
+    <div class="flow-item"><span class="dot">Q2</span><h4>要的是"值"还是"性质"？</h4><p>求值（极限、导数、积分）→ 洛必达 / 求导 / 换元；求性质（单调、极值、零点、凹凸）→ 求导一次列符号表。</p></div>
+    <div class="flow-item"><span class="dot">Q3</span><h4>未知函数藏在积分里吗？</h4><p>是 → 先代 $x=a$ 取初值，再求导化为微分方程，解完回代验证。</p></div>
+  </div>
+
+  <h3>核心结论速查表</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:30%">场景</th><th>直接可用的结论</th></tr></thead>
+    <tbody>
+      <tr><td>求导（上限是函数）</td><td>$\dfrac{\mathrm{d}}{\mathrm{d}x}\displaystyle\int_a^{\varphi(x)}f=f(\varphi(x))\varphi'(x)$</td></tr>
+      <tr><td>求导（双变限）</td><td>$f(\psi)\psi'-f(\varphi)\varphi'$</td></tr>
+      <tr><td>$x$ 与 $t$ 混合</td><td>$\displaystyle\int_0^x(x-t)f(t)\mathrm{d}t$ 求导一次得 $\int_0^x f$，两次得 $f(x)$</td></tr>
+      <tr><td>核为 $f(x-t)$</td><td>$\displaystyle\int_0^x f(x-t)\mathrm{d}t=\int_0^x f(u)\mathrm{d}u$</td></tr>
+      <tr><td>$x\to0$ 的阶</td><td>$f\sim c x^m \Rightarrow \int_0^x f\sim \dfrac{c}{m+1}x^{m+1}$</td></tr>
+      <tr><td>$f(0)\ne0$</td><td>$\displaystyle\int_0^x f(t)\mathrm{d}t\sim f(0)x$</td></tr>
+      <tr><td>奇偶性</td><td>$f$ 奇 → $\int_0^x f$ 偶；$f$ 偶 → $\int_0^x f$ 奇</td></tr>
+      <tr><td>周期性</td><td>$F(x+T)-F(x)=\int_0^T f$（常数）</td></tr>
+      <tr><td>积分为 0 的证明题</td><td>减去常数构造辅助函数，用零点定理</td></tr>
+      <tr><td>原函数存在性</td><td>连续必有原函数；有第一类间断点则无原函数</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note">
+    <b>最后一条心法</b>
+    变限积分的题，难点从来不在"积分"，而在"函数"。把它看成一个普通函数 $F$，标好三个信息——$F(a)=0$、$F'=f$、定义域——剩下的就是常规的极限、单调性、极值与方程问题了。
+  </div>
+</section>
+
+<div class="foot">
+  <div class="quote">变限积分把"求面积"翻译成"求函数"，<br>再用导数把这层翻译逆转回来。</div>
+  <p>内容整理：高等数学 · 一元积分学专题　|　适用于考研数学一 / 二 / 三以及期末复习<br>
+  公式排版：KaTeX（需联网加载）　|　建议使用桌面浏览器阅读，支持打印与导出 PDF</p>
+</div>
+
+</div>
+</main>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  /* ---------- KaTeX ---------- */
+  if (window.renderMathInElement) {
+    try {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+    } catch (e) {
+      document.body.classList.add("no-katex");
+    }
+  } else {
+    document.body.classList.add("no-katex");
+  }
+
+  /* ---------- 阅读进度 ---------- */
+  var bar = document.getElementById("progress");
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- 目录高亮 ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+  var secs = Array.prototype.slice.call(document.querySelectorAll("section.sec"));
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+
+  function setActive(id) {
+    links.forEach(function (a) { a.classList.remove("active"); });
+    if (map[id]) map[id].classList.add("active");
+  }
+
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) setActive(en.target.id);
+      });
+    }, { rootMargin: "-15% 0px -70% 0px", threshold: 0 });
+    secs.forEach(function (s) { io.observe(s); });
+  }
+
+  /* ---------- 展开全部 ---------- */
+  var expandBtn = document.getElementById("expandAll");
+  expandBtn.addEventListener("click", function () {
+    var all = document.querySelectorAll("details");
+    var toOpen = Array.prototype.some.call(all, function (d) { return !d.open; });
+    all.forEach(function (d) { d.open = toOpen; });
+    expandBtn.textContent = toOpen ? "收起全部解析" : "展开全部解析";
+  });
+
+  /* 打印时自动展开所有解析 */
+  window.addEventListener("beforeprint", function () {
+    document.querySelectorAll("details").forEach(function (d) { d.open = true; });
+  });
+
+  /* ---------- 面积函数交互演示 ---------- */
+  (function () {
+    var svg = document.getElementById("areaSvg");
+    if (!svg) return;
+
+    var W = 720, H = 348, pl = 62, pr = 34, pt = 26, pb = 56;
+    var x0 = pl, x1 = W - pr, y0 = H - pb, y1 = pt;
+    var tMax = 6, yMax = 3.2;
+
+    // 被积函数：始终为正，便于观察面积单调增长
+    function f(t) { return 1.75 + 1.05 * Math.sin(1.15 * t) + 0.08 * t; }
+
+    function X(t) { return x0 + (t / tMax) * (x1 - x0); }
+    function Y(v) { return y0 - (v / yMax) * (y0 - y1); }
+
+    var NS = "http://www.w3.org/2000/svg";
+
+    function el(name, attrs, parent) {
+      var n = document.createElementNS(NS, name);
+      for (var k in attrs) n.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(n);
+      return n;
+    }
+
+    // 曲线路径点
+    var N = 240, pts = [];
+    for (var i = 0; i <= N; i++) {
+      var t = (i / N) * tMax;
+      pts.push([t, f(t)]);
+    }
+
+    // 网格
+    var grid = el("g", {}, svg);
+    for (var g = 1; g <= 6; g++) {
+      el("line", { x1: X(g), y1: y1, x2: X(g), y2: y0, stroke: "#efe7d8", "stroke-width": 1 }, grid);
+    }
+    for (var gy = 1; gy <= 3; gy++) {
+      el("line", { x1: x0, y1: Y(gy), x2: x1, y2: Y(gy), stroke: "#efe7d8", "stroke-width": 1 }, grid);
+    }
+
+    // 坐标轴
+    var axes = el("g", {}, svg);
+    el("line", { x1: x0, y1: y0, x2: x1 + 12, y2: y0, stroke: "#8d8477", "stroke-width": 1.4 }, axes);
+    el("line", { x1: x0, y1: y0, x2: x0, y2: y1 - 12, stroke: "#8d8477", "stroke-width": 1.4 }, axes);
+    el("path", { d: "M" + (x1 + 12) + "," + y0 + " l-8,-4 l0,8 z", fill: "#8d8477" }, axes);
+    el("path", { d: "M" + x0 + "," + (y1 - 12) + " l-4,8 l8,0 z", fill: "#8d8477" }, axes);
+    el("text", { x: x1 + 8, y: y0 + 22, "font-size": 13, fill: "#8d8477", "font-style": "italic", "font-family": "Georgia,serif" }, axes).textContent = "t";
+    el("text", { x: x0 - 22, y: y1 - 6, "font-size": 13, fill: "#8d8477", "font-style": "italic", "font-family": "Georgia,serif" }, axes).textContent = "y";
+    el("text", { x: x0 - 14, y: y0 + 20, "font-size": 12, fill: "#8d8477" }, axes).textContent = "0";
+
+    // 刻度
+    for (var k = 1; k <= 6; k++) {
+      el("line", { x1: X(k), y1: y0, x2: X(k), y2: y0 + 5, stroke: "#b7ae9f", "stroke-width": 1 }, axes);
+      el("text", {
+        x: X(k), y: y0 + 20, "font-size": 11.5, fill: "#9a9184",
+        "text-anchor": "middle", "font-family": "ui-monospace,Consolas,monospace"
+      }, axes).textContent = k;
+    }
+
+    // 面积填充
+    var area = el("path", { fill: "rgba(168,64,42,0.14)", stroke: "none" }, svg);
+    // 增量细条
+    var dxBar = el("path", { fill: "rgba(168,64,42,0.55)" }, svg);
+    // 曲线下的细竖线（x 处）
+    var vLine = el("line", { stroke: "#a8402a", "stroke-width": 1.4, "stroke-dasharray": "4 4" }, svg);
+
+    // 曲线
+    var d = "M" + X(pts[0][0]) + "," + Y(pts[0][1]);
+    for (var j = 1; j < pts.length; j++) {
+      d += " L" + X(pts[j][0]).toFixed(2) + "," + Y(pts[j][1]).toFixed(2);
+    }
+    el("path", { d: d, fill: "none", stroke: "#2a5a74", "stroke-width": 2.2, "stroke-linejoin": "round" }, svg);
+
+    var areaLabel = el("text", {
+      "font-size": 13, fill: "#a8402a", "font-weight": 600,
+      "font-family": "Georgia,'Songti SC',serif", "text-anchor": "middle"
+    }, svg);
+    areaLabel.textContent = "Φ(x)";
+    var fLabel = el("text", {
+      "font-size": 13, fill: "#2a5a74", "font-style": "italic",
+      "font-family": "Georgia,serif"
+    }, svg);
+    fLabel.textContent = "y = f(t)";
+    var xMark = el("text", {
+      "font-size": 12.5, fill: "#a8402a", "text-anchor": "middle",
+      "font-family": "Georgia,serif", "font-style": "italic"
+    }, svg);
+    xMark.textContent = "x";
+    el("text", { x: x0 - 6, y: y0 + 20, "font-size": 12.5, fill: "#8d8477", "text-anchor": "end", "font-family": "Georgia,serif", "font-style": "italic" }, svg).textContent = "a";
+
+    var rX = document.getElementById("rX");
+    var rF = document.getElementById("rF");
+    var rPhi = document.getElementById("rPhi");
+    var slider = document.getElementById("xSlider");
+    var xLabel = document.getElementById("xLabel");
+
+    function curveYAt(t) { return f(t); }
+
+    function update(tx) {
+      var xv = Math.max(0, Math.min(tMax, tx));
+
+      // 面积路径：从 0 到 xv
+      var dArea = "M" + X(0) + "," + Y(0);
+      var steps = Math.max(2, Math.round(xv / tMax * N));
+      for (var s = 1; s <= steps; s++) {
+        var tt = (s / steps) * xv;
+        dArea += " L" + X(tt).toFixed(2) + "," + Y(f(tt)).toFixed(2);
+      }
+      dArea += " L" + X(xv).toFixed(2) + "," + Y(0) + " Z";
+      area.setAttribute("d", dArea);
+
+      // dx 细条：宽 0.12，若 x 太大则夹在右端
+      var dxw = Math.min(0.14, tMax - xv);
+      if (dxw > 0.005) {
+        var dBar = "M" + X(xv) + "," + Y(0) + " L" +
+          X(xv) + "," + Y(f(xv)) + " L" +
+          X(xv + dxw) + "," + Y(f(xv + dxw)) + " L" +
+          X(xv + dxw) + "," + Y(0) + " Z";
+        dxBar.setAttribute("d", dBar);
+      } else {
+        dxBar.setAttribute("d", "");
+      }
+
+      // x 处竖线
+      vLine.setAttribute("x1", X(xv));
+      vLine.setAttribute("x2", X(xv));
+      vLine.setAttribute("y1", Y(0));
+      vLine.setAttribute("y2", Y(f(xv)));
+
+      // 标签位置
+      areaLabel.setAttribute("x", (X(0) + X(xv)) / 2);
+      areaLabel.setAttribute("y", Y(curveYAt(xv) * 0.42) + 18);
+      if (xv < 0.6) areaLabel.setAttribute("opacity", 0);
+
+      fLabel.setAttribute("x", X(4.45));
+      fLabel.setAttribute("y", Y(f(4.45)) - 12);
+
+      xMark.setAttribute("x", X(xv));
+      xMark.setAttribute("y", y0 + 36);
+
+      // 数值（梯形法数值积分）
+      var M = 400, sum = 0;
+      for (var m = 0; m < M; m++) {
+        var a1 = (m / M) * xv, a2 = ((m + 1) / M) * xv;
+        sum += (f(a1) + f(a2)) / 2 * (a2 - a1);
+      }
+
+      xLabel.textContent = xv.toFixed(2);
+      rX.textContent = xv.toFixed(2);
+      rF.textContent = f(xv).toFixed(3);
+      rPhi.textContent = sum.toFixed(3);
+    }
+
+    slider.addEventListener("input", function () {
+      update(parseFloat(slider.value) / 100);
+    });
+
+    // 允许在图上点击/拖动改变 x
+    function pointerToX(evt) {
+      var rect = svg.getBoundingClientRect();
+      var clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      var px = (clientX - rect.left) / rect.width * W;
+      var t = (px - x0) / (x1 - x0) * tMax;
+      return Math.max(0, Math.min(tMax, t));
+    }
+    var dragging = false;
+    svg.addEventListener("pointerdown", function (e) {
+      dragging = true;
+      var t = pointerToX(e);
+      slider.value = Math.round(t * 100);
+      update(t);
+      if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId);
+    });
+    svg.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      var t = pointerToX(e);
+      slider.value = Math.round(t * 100);
+      update(t);
+    });
+    svg.addEventListener("pointerup", function () { dragging = false; });
+    svg.addEventListener("pointerleave", function () { dragging = false; });
+    svg.style.cursor = "ew-resize";
+
+    update(2.3);
+  })();
+});
+</script>
+</body>
+</html>

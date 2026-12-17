@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数学学习笔记 · 首页</title>
+<style>
+:root{
+  --paper:#fbf8f2;
+  --paper2:#f4eee1;
+  --paper3:#eee5d5;
+  --ink:#1b1a17;
+  --ink2:#3f3b34;
+  --muted:#857d6f;
+  --line:#e2d9c8;
+  --red:#a8402a;
+  --blue:#2a5a74;
+  --green:#3c6b4b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  font-size:16px;line-height:1.85;-webkit-font-smoothing:antialiased;
+}
+::selection{background:#f0dcc4}
+a{color:var(--blue);text-decoration:none}
+
+.wrap{max-width:960px;margin:0 auto;padding:64px 28px 80px}
+
+/* 头部 */
+header{position:relative;padding-bottom:34px;border-bottom:2px solid var(--ink);margin-bottom:46px}
+.kicker{font-size:11.5px;letter-spacing:.28em;color:var(--red);font-weight:600;margin-bottom:16px}
+h1{
+  font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  font-size:52px;line-height:1.15;margin:0 0 16px;letter-spacing:.02em;font-weight:700;
+}
+.sub{font-size:16px;color:var(--ink2);margin:0;max-width:600px}
+.glyph{
+  position:absolute;right:0;top:-30px;font-family:Georgia,"Songti SC",serif;
+  font-size:190px;line-height:1;color:var(--paper3);z-index:-1;user-select:none;
+}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{
+  font-size:12px;color:var(--ink2);background:#fff;border:1px solid var(--line);
+  border-radius:20px;padding:2px 12px;
+}
+
+/* 卡片 */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{
+  display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);
+  border-radius:5px;padding:26px 26px 22px;text-decoration:none;color:inherit;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+  position:relative;overflow:hidden;
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(60,50,30,.10);border-color:#d3c7b0}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red)}
+.card.b::before{background:var(--blue)}
+.card .num{
+  font-family:ui-monospace,Consolas,monospace;font-size:11.5px;letter-spacing:.16em;
+  color:var(--muted);margin-bottom:10px;
+}
+.card h2{
+  font-family:"Songti SC","Noto Serif SC",Georgia,serif;
+  font-size:27px;margin:0 0 10px;font-weight:700;line-height:1.3;
+}
+.card p{margin:0 0 18px;font-size:14.5px;color:var(--ink2);line-height:1.8}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.card .tags span{
+  font-size:11.5px;color:var(--muted);background:var(--paper2);
+  border-radius:3px;padding:1px 8px;
+}
+.card .go{
+  margin-top:auto;font-size:13.5px;font-weight:600;color:var(--red);
+  display:flex;align-items:center;gap:6px;
+}
+.card.b .go{color:var(--blue)}
+.card .go .arw{transition:transform .18s ease}
+.card:hover .go .arw{transform:translateX(4px)}
+
+/* 说明区 */
+.notes{margin-top:52px}
+.notes h3{
+  font-size:15px;margin:0 0 14px;font-weight:700;
+  padding-bottom:9px;border-bottom:1px solid var(--line);
+}
+.notes h3::before{content:"";display:inline-block;width:6px;height:6px;background:var(--red);margin-right:9px;vertical-align:2px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.item{background:#fff;border:1px solid var(--line);border-radius:4px;padding:15px 17px}
+.item h4{margin:0 0 5px;font-size:13.5px;color:var(--ink)}
+.item p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.7}
+
+footer{margin-top:56px;padding-top:20px;border-top:2px solid var(--ink);font-size:12.8px;color:var(--muted);line-height:1.9}
+footer a{border-bottom:1px solid rgba(42,90,116,.3)}
+
+@media (max-width:760px){
+  .wrap{padding:36px 20px 56px}
+  h1{font-size:36px}
+  .glyph{font-size:120px;top:-8px}
+  .cards{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff}
+  .card:hover{transform:none;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="glyph">∮</div>
+  <div class="kicker">M A T H &nbsp;·&nbsp; S T U D Y &nbsp; N O T E S</div>
+  <h1>数学学习笔记</h1>
+  <p class="sub">把高等数学的知识点，和验证这些知识点的 Python 工具，整理成可以直接翻阅的网页。所有页面都是单个 HTML 文件，离线可看，可打印成 PDF。</p>
+  <div class="meta">
+    <span class="chip">2 份专题文档</span>
+    <span class="chip">25 个章节</span>
+    <span class="chip">纯静态 · 无需构建</span>
+    <span class="chip">支持打印</span>
+  </div>
+</header>
+
+<div class="cards">
+  <a class="card" href="%E5%8F%98%E9%99%90%E7%A7%AF%E5%88%86.html">
+    <div class="num">D O C U M E N T &nbsp; 0 1</div>
+    <h2>变限积分</h2>
+    <p>一元积分学专题讲义：从"面积函数"讲到求导公式、换元技巧、函数性态与收敛判断，配 10 道经典例题逐题拆解，末尾附易错清单与解题流程速查。</p>
+    <div class="tags">
+      <span>10 章</span><span>14 道例题</span><span>面积函数交互演示</span>
+    </div>
+    <div class="go">进入文档 <span class="arw">→</span></div>
+  </a>
+
+  <a class="card b" href="SymPy%E4%B8%8Empmath.html">
+    <div class="num">D O C U M E N T &nbsp; 0 2</div>
+    <h2>SymPy &amp; mpmath</h2>
+    <p>Python 数学计算工具手册：符号计算与任意精度数值计算的分工、逐条写法对照、特殊函数与常数的查表、代码生成与两者协同，示例全部可复制运行。</p>
+    <div class="tags">
+      <span>15 章</span><span>30+ 代码块</span><span>π 精度交互演示</span>
+    </div>
+    <div class="go">进入文档 <span class="arw">→</span></div>
+  </a>
+</div>
+
+<section class="notes">
+  <h3>阅读说明</h3>
+  <div class="grid3">
+    <div class="item">
+      <h4>公式显示</h4>
+      <p>页面用 KaTeX 渲染数学公式，首次打开需要联网加载排版库；断网时公式退化为 LaTeX 原文，内容仍然完整可读。</p>
+    </div>
+    <div class="item">
+      <h4>打印与导出</h4>
+      <p>每份文档的左侧栏都有「打印 / 存为 PDF」按钮，打印时例题解析会自动展开，排版已做分页适配。</p>
+    </div>
+    <div class="item">
+      <h4>目录导航</h4>
+      <p>左侧目录随滚动高亮当前章节，点击即可跳转；移动端目录会折叠成顶部的横向标签。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  个人学习资料，仅供学习交流。内容为学习过程中的整理，公式与结论请以教材为准。<br>
+  仓库地址：<a href="https://github.com/ligengyin6-lang/math-study-notes">github.com/ligengyin6-lang/math-study-notes</a>
+</footer>
+
+</div>
+</body>
+</html>

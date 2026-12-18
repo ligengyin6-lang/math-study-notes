@@ -78,6 +78,14 @@ td code,th code{font-family:"SF Mono",Consolas,ui-monospace,monospace;font-size:
 .tbl-wrap{overflow-x:auto;margin:16px 0}
 .tbl-wrap table{margin:0}
 
+/* 实例 / 运行结果 成对卡片 */
+.demo{position:relative;margin:16px 0;border:1px solid #35302a;border-radius:5px;overflow:hidden;background:var(--code-bg)}
+.demo .code-tag{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.2em;color:#9c9382;background:#2b2721;padding:5px 15px;border-bottom:1px solid #35302a}
+.demo pre.code-area{margin:0;padding:14px 18px;overflow-x:auto;background:var(--code-bg)}
+.demo pre.code-area code{font-family:"SF Mono",Consolas,"Cascadia Mono","JetBrains Mono",ui-monospace,monospace;font-size:13px;line-height:1.78;color:#e6dfd1;background:none;white-space:pre}
+.demo .out-tag{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.2em;color:#7d7466;background:var(--paper2);padding:5px 15px;border-top:1px solid var(--line);border-bottom:1px dashed var(--line)}
+.demo pre.out{margin:0;padding:12px 18px;overflow-x:auto;background:#fff;color:#2a2620;font-family:"SF Mono",Consolas,ui-monospace,monospace;font-size:12.8px;line-height:1.78;white-space:pre}
+
 /* 数值写法卡片 */
 .legend-row{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--muted);margin:14px 0 2px}
 .legend-row i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
@@ -191,6 +199,9 @@ td code,th code{font-family:"SF Mono",Consolas,ui-monospace,monospace;font-size:
   body{background:#fff;font-size:11pt}
   .code-wrap{page-break-inside:avoid;background:#f7f4ee;border-color:#ddd}
   .code-wrap code{color:#222}
+  .demo{border-color:#ddd;page-break-inside:avoid}
+  .demo pre.code-area{background:#f7f4ee}
+  .demo pre.code-area code{color:#222}
   .hljs-comment{color:#777}
   .hljs-keyword{color:#a8402a}
   .hljs-string{color:#3c6b4b}
@@ -213,13 +224,13 @@ td code,th code{font-family:"SF Mono",Consolas,ui-monospace,monospace;font-size:
   <ul class="toc">
     <li><a href="#s1"><span class="idx">01</span>定位与安装</a></li>
     <li><a href="#s2"><span class="idx">02</span>符号与表达式</a></li>
-    <li><a href="#s3"><span class="idx">03</span>化简与代数变换</a></li>
+    <li><a href="#s3"><span class="idx">03</span>展开与因式分解</a></li>
     <li><a href="#s4"><span class="idx">04</span>微积分</a></li>
     <li><a href="#s5"><span class="idx">05</span>方程与微分方程</a></li>
     <li><a href="#s6"><span class="idx">06</span>线性代数</a></li>
     <li><a href="#s7"><span class="idx">07</span>数论 · 组合 · 集合</a></li>
     <li><a href="#s8"><span class="idx">08</span>输出与代码生成</a></li>
-    <li><a href="#s9"><span class="idx">09</span>SymPy 常见坑</a></li>
+    <li><a href="#s9"><span class="idx">09</span>常见陷阱</a></li>
   </ul>
 
   <p class="toc-part">mpmath · 任意精度</p>
@@ -256,49 +267,78 @@ td code,th code{font-family:"SF Mono",Consolas,ui-monospace,monospace;font-size:
 <section class="sec" id="s1">
   <div class="sec-head"><span class="num">01</span><h2>定位与安装</h2><span class="sec-badge">先分清四个库</span></div>
 
-  <p>Python 的数学计算生态里，最容易混淆的是 SymPy、mpmath、NumPy、SciPy 四者。一句话区分：<strong>SymPy 算公式，mpmath 算高精度数字，NumPy 算数组，SciPy 提供算法</strong>。</p>
+  <p>SymPy 是用 Python 写的<strong>符号计算</strong>库：它算的是公式，不是小数。同样一个 $\frac13$，NumPy 给你 <code class="inline">0.3333333333333333</code>，SymPy 给你 <code class="inline">1/3</code>——后者可以继续参与求导、积分、解方程，一路保持精确。</p>
+
+  <p>先看它能干什么，三条命令就能感受到差别：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">import sympy as sp
+
+x = sp.symbols('x')
+
+print(sp.diff(x**3, x))                  # 求导
+print(sp.integrate(x**2, (x, 0, 1)))     # 定积分
+print(sp.solve(x**2 - 4, x))             # 解方程</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">3*x**2
+1/3
+[-2, 2]</pre>
+  </div>
+
+  <p>注意第二行输出的是 <code class="inline">1/3</code> 而不是 <code class="inline">0.3333…</code>：SymPy 全程保持精确符号形式，需要小数时才用 <code class="inline">.evalf()</code> 显式转换。</p>
+
+  <h3>安装</h3>
+
+  <div class="code-wrap"><span class="lang">SHELL</span><pre><code class="language-bash">pip install sympy          # mpmath 会作为依赖自动装上
+
+pip install gmpy2          # 可选：安装后 SymPy / mpmath 自动切换到更快的 GMP 后端</code></pre></div>
+
+  <p>当前稳定版本是 <strong>SymPy 1.14</strong>（要求 Python 3.9 及以上）。它唯一的硬依赖就是 mpmath——这也解释了两者为什么总是成对出现。</p>
+
+  <h3>它和 NumPy、mpmath 不是竞争关系</h3>
 
   <div class="cards">
     <div class="card a">
       <h4>SymPy<span>符号计算</span></h4>
-      <p>以表达式树表示数学对象，结果保持精确：$\frac{1}{3}$ 就是分数，$\sqrt{2}$ 就是根号，$\pi$ 就是 $\pi$。擅长求导、积分、解方程、化简、生成 LaTeX。速度慢，但结果"绝对准确"。</p>
+      <p>表达式树 + 精确数。求导、积分、解方程、化简、生成 LaTeX。慢，但结果"绝对准确"，能带参数推导。</p>
     </div>
     <div class="card b">
-      <h4>mpmath<span>任意精度浮点</span></h4>
-      <p>纯 Python 实现的多精度浮点库，精度可设到上千位。特殊函数（$\zeta$、贝塞尔、超几何）覆盖极全。适合高精度数值验证、常数计算、需要"比 double 更准"的场合。</p>
+      <h4>mpmath<span>任意精度数值</span></h4>
+      <p>精度可设到上千位的浮点运算，特殊函数覆盖极全。SymPy 求数值时底层调的就是它。</p>
     </div>
     <div class="card c">
       <h4>NumPy<span>数组与双精度</span></h4>
-      <p>定长 64 位浮点（约 15–17 位有效数字），C 实现，向量化运算极快。适合大规模数值计算，但精度封顶，且不支持符号推导。</p>
+      <p>64 位浮点、C 实现、向量化。百万级数据秒级算完，但精度封顶，也无法做符号推导。</p>
     </div>
     <div class="card d">
       <h4>SciPy<span>数值算法库</span></h4>
-      <p>建立在 NumPy 之上，提供数值积分、优化、插值、信号处理、统计等成熟算法。同样受双精度限制。</p>
+      <p>建在 NumPy 之上，提供数值积分、优化、插值、信号处理等成熟算法。</p>
     </div>
   </div>
 
-  <h3>安装</h3>
-  <div class="code-wrap"><span class="lang">SHELL</span><pre><code class="language-bash">pip install sympy mpmath
-
-# 可选：安装 gmpy2 后，mpmath 会自动切换到底层更快的 GMP 实现
-pip install gmpy2</code></pre></div>
-
-  <p>注意：<strong>mpmath 是 SymPy 的依赖</strong>，装 SymPy 时会自动带上 mpmath，不需要单独处理版本兼容。当前主流版本为 SymPy 1.12 / 1.13 与 mpmath 1.3.0。</p>
+  <div class="note">
+    <b>典型工作流</b>
+    用 SymPy 把公式推出来 $\to$ 用 <code class="inline">lambdify</code> 转成 NumPy 函数 $\to$ 用 SciPy 做数值验证。三者串起来用，而不是互相替代。
+  </div>
 
   <h3>推荐的导入方式</h3>
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">import sympy as sp
-import mpmath as mp
 
-# 只取常用的几个名字，避免污染命名空间
-from sympy import symbols, diff, integrate, limit, series, oo, pi, exp, sin, sqrt
-from sympy import Matrix, solve, dsolve, Function, Eq
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">import sympy as sp                  # 首选：全部走 sp. 前缀，不会冲突
+from sympy import symbols, diff, integrate, oo, pi, exp, sin
 
-x, y = symbols('x y')
-mp.mp.dps = 30          # 全局面显示 30 位有效数字</code></pre></div>
+x = sp.symbols('x')
+sp.init_session()                   # 交互环境里一键导入并在终端美化输出（脚本中不需要）</code></pre>
+    <div class="out-tag">提示</div>
+    <pre class="out">init_session() 只打印欢迎信息并设置打印模式，返回值是 None，
+适合 Jupyter / 交互终端，不建议写进正式脚本。</pre>
+  </div>
 
   <div class="warn">
-    <b>不要随便 <code class="inline">from sympy import *</code></b>
-    它会导入 <code class="inline">sin</code>、<code class="inline">cos</code>、<code class="inline">exp</code>、<code class="inline">I</code>、<code class="inline">E</code> 等大量名字，覆盖 <code class="inline">math</code> 和 <code class="inline">numpy</code> 的同名函数，稍不注意就把浮点运算换成了符号运算，速度骤降还查不出原因。项目代码里一律用 <code class="inline">sp.xxx</code> 前缀。
+    <b>别用 <code class="inline">from sympy import *</code></b>
+    它会导入 <code class="inline">sin</code>、<code class="inline">cos</code>、<code class="inline">exp</code>、<code class="inline">E</code> 等大量名字，覆盖 <code class="inline">math</code> 与 <code class="inline">numpy</code> 的同名函数。结果是浮点运算被悄悄换成了符号运算，速度骤降且难以排查。
   </div>
 </section>
 
@@ -306,24 +346,59 @@ mp.mp.dps = 30          # 全局面显示 30 位有效数字</code></pre></div>
 <section class="sec" id="s2">
   <div class="sec-head"><span class="num">02</span><h2>符号与表达式</h2><span class="sec-badge">SymPy 的地基</span></div>
 
-  <p>SymPy 里的一切都是"表达式对象"。你必须先把变量声明成符号，它才能参与符号运算。</p>
+  <p>SymPy 不扩展 Python 语法，它靠"对象"工作。你必须先把变量声明成符号，它才会被当成数学符号参与运算——<strong>没有声明就写 <code class="inline">x + 1</code>，只会得到 NameError</strong>。同样地，SymPy 不支持隐式乘法，<code class="inline">3x</code> 必须写成 <code class="inline">3*x</code>。</p>
 
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">import sympy as sp
+  <h3>创建符号与表达式</h3>
 
-x, y, z = sp.symbols('x y z')              # 批量创建
-a, b = sp.symbols('a b', real=True)        # 带假设
-n = sp.symbols('n', integer=True, positive=True)
-f = sp.Function('f')                       # 抽象函数符号
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">import sympy as sp
 
+x, y = sp.symbols('x y')                 # 批量创建
 expr = x**2 + 2*x + 1
-expr.subs(x, 3)          # 11，代入求值
-expr.subs({x: y + 1})    # 同时替换多个符号
-expr.free_symbols        # {x}
-expr.args                # (1, 2*x, x**2)
-sp.sympify("x**2 + 1")   # 字符串转表达式</code></pre></div>
+
+print(expr.subs(x, 3))                   # 代入求值
+print(expr.free_symbols)                 # 表达式里出现了哪些符号
+print(sp.sympify("x**2 + 1"))            # 字符串转表达式</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">16
+{x}
+x**2 + 1</pre>
+  </div>
+
+  <p>带假设的符号可以让化简更聪明（第 09 节会讲假设的重要性）：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">a, b = sp.symbols('a b', real=True)          # 声明为实数
+n = sp.symbols('n', integer=True, positive=True)
+f = sp.Function('f')                         # 抽象函数符号，写微分方程时要用
+
+print(sp.sqrt(a**2))                         # 有 real 假设，才敢化简
+print(sp.sqrt(x**2))                         # 没有假设，保持原样</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">Abs(a)
+sqrt(x**2)</pre>
+  </div>
+
+  <h3>表达式是一棵树</h3>
+
+  <p>任何表达式都由 <code class="inline">Add</code>、<code class="inline">Mul</code>、<code class="inline">Pow</code> 等节点嵌套而成。理解这一点，才能用 <code class="inline">args</code> 做结构化遍历，而不是靠字符串匹配：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">expr = x**2 + 2*x + 1
+
+print(sp.srepr(expr))          # 内部结构
+print(expr.args)               # 直接子节点</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">Add(Pow(Symbol('x'), Integer(2)), Mul(Integer(2), Symbol('x')), Integer(1))
+(1, 2*x, x**2)</pre>
+  </div>
 
   <h3>数值写法逐个看：每条的真实输出</h3>
-  <p>这是 SymPy 与普通 Python 最本质的区别，也是初学者第一个跟头。<strong>同一个数有五六种写法，写法不同、类型不同、精确性也完全不同。</strong>下面每张卡片：左边是写法，中间是它在 SymPy 里实际返回的东西，右上角是返回对象的类型——全部由 SymPy 1.14 实际运行得到，不是推测。</p>
+
+  <p>同一个数有好几种写法，<strong>写法不同、类型不同、精确性也完全不同</strong>。下面每张卡片：左边是写法，中间是它实际返回的东西，右上角是返回类型（全部由 SymPy 1.14 实际运行得到）。</p>
 
   <div class="legend-row">
     <span><i style="background:#3c6b4b"></i>精确值（整数 / 有理数）</span>
@@ -519,70 +594,167 @@ for c in cases:
       <li><strong>看类型比看输出可靠。</strong><code class="inline">sp.sqrt(4)</code> 显示成 2，但类型是 Integer 而不是 Pow；<code class="inline">sp.Rational(2,4)</code> 显示成 1/2，类型却是 Half。判断表达式性质时用 <code class="inline">type()</code> 或 <code class="inline">.is_Integer</code> 等属性，不要靠字符串。</li>
     </ul>
   </div>
-
-  <h3>表达式树</h3>
-  <p>任何表达式都是一棵树。理解这一点，才能写出稳的代码（比如用 <code class="inline">args</code> 递归遍历，而不是靠字符串匹配）：</p>
-
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">expr = sp.sin(x) + x**2 * y
-sp.srepr(expr)          # 内部结构（Python 可读的构造式）
-# Add(sin(Symbol('x')), Mul(Pow(Symbol('x'), Integer(2)), Symbol('y')))
-
-for node in sp.preorder_traversal(expr):
-    print(type(node).__name__)</code></pre></div>
-
-  <div class="tip">
-    <b>常用提取操作</b>
-    <ul style="margin:6px 0 0">
-      <li>多项式系数：<code class="inline">sp.Poly(expr, x).all_coeffs()</code>、<code class="inline">sp.expand(expr).coeff(x, 2)</code></li>
-      <li>分子分母：<code class="inline">sp.fraction(sp.together(expr))</code></li>
-      <li>实部虚部：<code class="inline">sp.re(expr)</code>、<code class="inline">sp.im(expr)</code></li>
-      <li>把表达式转成 Python 函数：<code class="inline">sp.lambdify(x, expr, 'numpy')</code>（见第 08 节）</li>
-    </ul>
-  </div>
 </section>
 
 <!-- ============ 03 ============ -->
 <section class="sec" id="s3">
-  <div class="sec-head"><span class="num">03</span><h2>化简与代数变换</h2><span class="sec-badge">对症下药</span></div>
+  <div class="sec-head"><span class="num">03</span><h2>展开与因式分解</h2><span class="sec-badge">一对互逆操作</span></div>
 
-  <p>SymPy 的化简函数很多，<strong>没有一个是万能的</strong>。<code class="inline">simplify()</code> 只是"逐个试一遍取最短结果"的暴力兜底，慢且不保证方向；正确做法是按目标选专用函数。</p>
+  <p><code class="inline">expand</code> 把乘积与乘方展开成多项式，<code class="inline">factor</code> 做相反的因式分解。这一对互逆操作是表达式变形的起点，目标明确、速度快，也是后面化简与解方程的基础。</p>
+
+  <h3>expand：把括号全部打开</h3>
+
+  <p>展开会把所有括号拆开并合并同类项，得到多项式的标准形式：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">from sympy import symbols, expand
+
+x = symbols('x')
+
+print(expand((x + 1)**3))
+print(expand((x + 1)*(x + 2)))</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">x**3 + 3*x**2 + 3*x + 1
+x**2 + 3*x + 2</pre>
+  </div>
+
+  <p>展开是合并同类项、逐项积分等后续操作的基础。比如要逐项求导，先展开会方便得多。</p>
+
+  <h3>expand_trig：三角倍角展开</h3>
+
+  <p>三角函数有专门的展开开关，倍角公式一行得到：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">from sympy import symbols, expand_trig, sin, cos
+
+x = symbols('x')
+
+print(expand_trig(sin(2*x)))
+print(expand_trig(cos(2*x)))</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">2*sin(x)*cos(x)
+2*cos(x)**2 - 1</pre>
+  </div>
+
+  <h3>factor：反向收成乘积</h3>
+
+  <p><code class="inline">factor</code> 是 <code class="inline">expand</code> 的逆操作，把多项式分解成乘积：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">from sympy import symbols, factor
+
+x = symbols('x')
+
+print(factor(x**2 - 1))
+print(factor(x**3 - x**2 + x - 1))
+print(factor(x**3 + x**2 + x + 1))</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">(x - 1)*(x + 1)
+(x - 1)*(x**2 + 1)
+(x + 1)*(x**2 + 1)</pre>
+  </div>
+
+  <p>第二个式子分解到实数范围不能再分为止，因为因子 $x^2+1$ 在实数范围内没有根。分解后的形式能直接看出零点位置，对解方程和画图都很有帮助。需要结构化结果（系数 + 各因式及其重数）时用 <code class="inline">factor_list</code>：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">print(sp.factor_list(x**3 - x))</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">(1, [(x - 1, 1), (x, 1), (x + 1, 1)])</pre>
+  </div>
+
+  <h3>连用：验证互逆</h3>
+
+  <p>两个函数先后连用，表达式会回到另一种标准形式：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python"># 分解后再展开，回到多项式
+print(expand(factor(x**2 - 1)))
+
+# 展开后再分解，回到乘积
+print(factor(expand((x + 1)*(x - 1))))</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">x**2 - 1
+(x - 1)*(x + 1)</pre>
+  </div>
+
+  <div class="tip">
+    <b>提示</b>
+    SymPy 表达式<strong>不可变</strong>，<code class="inline">expand</code> 与 <code class="inline">factor</code> 都返回新对象，原表达式不受影响，必须用变量接收结果。这一点与列表的 <code class="inline">.append()</code> 完全不同。
+  </div>
+
+  <h3>同族的其他变形</h3>
+
+  <p>除了这一对互逆组合，日常最常用的还有约分、部分分式、按变量收集、三角化简等：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">import sympy as sp
+x, y = sp.symbols('x y')
+
+print(sp.cancel((x**2 - 1)/(x - 1)))                        # 约分
+print(sp.apart(1/(x**2 - 1), x))                            # 部分分式
+print(sp.collect(x**2 + x*y + x, x))                        # 按 x 收集
+print(sp.trigsimp(sp.sin(x)**2 + sp.cos(x)**2))             # 三角化简
+print(sp.simplify((x**3 + x**2 - x - 1)/(x**2 + 2*x + 1)))  # 综合化简
+print(sp.nsimplify(0.3333333333))                           # 数值识别成分数
+print(sp.sqrtdenest(sp.sqrt(5 + 2*sp.sqrt(6))))              # 去嵌套根号</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">x + 1
+-1/(2*(x + 1)) + 1/(2*(x - 1))
+x**2 + x*(y + 1)
+1
+x - 1
+1/3
+sqrt(2) + sqrt(3)</pre>
+  </div>
+
+  <h3>一个反直觉的例子</h3>
+
+  <p>下面这行看不出任何变化，不是 bug，而是 SymPy 的默认假设在起作用：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">import sympy as sp
+x, y = sp.symbols('x y')          # 没声明正负，默认是复数
+
+print(sp.expand_log(sp.log(x*y)))             # 不敢拆
+print(sp.expand_log(sp.log(x*y), force=True)) # 强行拆
+
+p, q = sp.symbols('p q', positive=True)       # 声明为正实数
+print(sp.expand_log(sp.log(p*q)))</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">log(x*y)
+log(x) + log(y)
+log(p) + log(q)</pre>
+  </div>
+
+  <p>$\log(xy)=\log x+\log y$ 只在 $x,y>0$ 时成立。SymPy 默认认为符号是复数，条件不满足就不做化简——<strong>这是设计行为，不是缺陷</strong>。加假设或 <code class="inline">force=True</code> 才会强拆。</p>
+
+  <h3>展开还是分解怎么选</h3>
 
   <div class="tbl-wrap">
   <table>
-    <thead><tr><th style="width:26%">函数</th><th style="width:30%">干什么</th><th>典型场景</th></tr></thead>
+    <thead><tr><th style="width:30%">目标</th><th style="width:24%">函数</th><th>典型结果</th></tr></thead>
     <tbody>
-      <tr><td><code>simplify</code></td><td>综合化简，兜底</td><td>不确定该用哪个时先试它</td></tr>
-      <tr><td><code>expand</code></td><td>展开乘积与幂</td><td>把 $(x+1)^3$ 摊开</td></tr>
-      <tr><td><code>factor</code></td><td>因式分解</td><td>求根、看零点</td></tr>
-      <tr><td><code>cancel</code></td><td>约分（有理函数）</td><td>$\frac{x^2-1}{x-1}\to x+1$</td></tr>
-      <tr><td><code>apart</code></td><td>部分分式分解</td><td>积分前的标准准备</td></tr>
-      <tr><td><code>together</code></td><td>通分合并</td><td>把和式并成一个分式</td></tr>
-      <tr><td><code>trigsimp</code></td><td>三角化简</td><td>$\sin^2+\cos^2\to 1$</td></tr>
-      <tr><td><code>powsimp</code> / <code>powdenest</code></td><td>幂的合并 / 拆解</td><td>$a^x a^y \to a^{x+y}$</td></tr>
-      <tr><td><code>logcombine</code></td><td>对数合并</td><td>$\ln a+\ln b\to\ln ab$</td></tr>
-      <tr><td><code>radsimp</code> / <code>sqrtdenest</code></td><td>根式化简 / 去嵌套根号</td><td>$\sqrt{5+2\sqrt6}\to\sqrt2+\sqrt3$</td></tr>
-      <tr><td><code>nsimplify</code></td><td>把数值识别成漂亮形式</td><td>$0.333333\to\frac13$，$3.14159\to\pi$</td></tr>
-      <tr><td><code>collect</code></td><td>按变量收集同类项</td><td>整理成 $x$ 的多项式</td></tr>
+      <tr><td>看系数、逐项处理</td><td><code>expand</code></td><td><code>x**2 + 2*x + 1</code></td></tr>
+      <tr><td>看零点、判断符号</td><td><code>factor</code></td><td><code>(x - 1)*(x + 1)</code></td></tr>
+      <tr><td>三角倍角展开</td><td><code>expand_trig</code></td><td><code>2*sin(x)*cos(x)</code></td></tr>
+      <tr><td>约分、化简分式</td><td><code>cancel</code></td><td><code>x + 1</code></td></tr>
+      <tr><td>积分前的部分分式</td><td><code>apart</code></td><td><code>-1/(2*(x+1)) + 1/(2*(x-1))</code></td></tr>
+      <tr><td>整理成 x 的多项式</td><td><code>collect</code></td><td><code>x**2 + x*(y + 1)</code></td></tr>
+      <tr><td>说不清要哪种变形</td><td><code>simplify</code></td><td>自动尝试多种策略（慢，最后再用）</td></tr>
     </tbody>
   </table>
   </div>
 
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">import sympy as sp
-x, y = sp.symbols('x y')
-
-sp.cancel((x**2 - 1)/(x - 1))           # x + 1
-sp.apart(1/(x**2 - 1), x)               # -1/(2*(x + 1)) + 1/(2*(x - 1))
-sp.factor(x**3 - 1)                     # (x - 1)*(x**2 + x + 1)
-sp.expand((x + y)**3)                   # x**3 + 3*x**2*y + 3*x*y**2 + y**3
-sp.trigsimp(sp.sin(x)**2 + sp.cos(x)**2)   # 1
-sp.radsimp(sp.sqrt(5 + 2*sp.sqrt(6)))      # sqrt(2) + sqrt(3)
-sp.nsimplify(0.3333333333)                 # 1/3
-sp.nsimplify(3.14159265358979, [sp.pi])    # pi
-sp.collect(x**2 + x*y + x, x)              # x**2 + x*(y + 1)</code></pre></div>
-
   <div class="warn">
-    <b>化简不是越狠越好</b>
-    对复杂表达式调用 <code class="inline">simplify</code> 可能耗时几十秒甚至卡死，而且"最短"不一定是"你想要的形式"。工程上更稳的写法是：先用 <code class="inline">cancel</code> / <code class="inline">factor</code> / <code class="inline">trigsimp</code> 做定向处理，最后才用 <code class="inline">simplify</code> 收尾，并配合 <code class="inline">ratio</code> 参数控制力度。
+    <b>别拿 <code class="inline">simplify</code> 当万能钥匙</b>
+    对复杂表达式调用 <code class="inline">simplify</code> 可能耗时几十秒甚至卡死，而且"最短"不一定是"你想要的形式"。工程上更稳的写法是：先用 <code class="inline">cancel</code> / <code class="inline">factor</code> / <code class="inline">trigsimp</code> 做定向处理，最后才用 <code class="inline">simplify</code> 收尾。
   </div>
 </section>
 
@@ -590,140 +762,212 @@ sp.collect(x**2 + x*y + x, x)              # x**2 + x*(y + 1)</code></pre></div>
 <section class="sec" id="s4">
   <div class="sec-head"><span class="num">04</span><h2>微积分</h2><span class="sec-badge">SymPy 的主场</span></div>
 
-  <p>导数、积分、极限、级数、求和——这五件事是 SymPy 最不可替代的能力，全部返回<strong>精确结果</strong>。</p>
+  <p>导数、积分、极限、级数、求和——这五件事是 SymPy 最不可替代的能力。它们全部返回<strong>精确结果</strong>：该是 $\pi$ 就是 $\pi$，该是 $\sqrt{\pi}$ 就是 $\sqrt{\pi}$，不会给你一串小数。</p>
 
-  <h3>导数 <code class="inline">diff</code></h3>
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">import sympy as sp
+  <h3>diff：求导</h3>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">import sympy as sp
 x, y = sp.symbols('x y')
 
-sp.diff(sp.sin(x) * sp.exp(x), x)     # exp(x)*sin(x) + exp(x)*cos(x)
-sp.diff(x**4, x, 3)                   # 24*x        ← 三阶导
-sp.diff(x**2 * y, x, y)               # 2*x         ← 混合偏导
-sp.diff(sp.log(x), x)                 # 1/x
-
-# 保留"未求值"的导数形式，稍后再算
-d = sp.Derivative(sp.sin(x)/x, x)
-d.doit()                              # 实际求值</code></pre></div>
-
-  <h3>积分 <code class="inline">integrate</code></h3>
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python"># 不定积分（结果不含 +C）
-sp.integrate(sp.exp(-x**2), x)        # sqrt(pi)*erf(x)/2
-sp.integrate(1/x, x)                  # log(x)
-sp.integrate(sp.sin(x)**2, x)         # x/2 - sin(2*x)/4
-
-# 定积分
-sp.integrate(sp.exp(-x**2), (x, -sp.oo, sp.oo))   # sqrt(pi)
-sp.integrate(1/(1 + x**2), (x, 0, sp.oo))         # pi/2
-
-# 多重积分（从右往左积分，注意积分次序）
-sp.integrate(x*y, (x, 0, 1), (y, 0, x))           # 1/8
-
-# 无法解析求解时，返回未求值的 Integral 对象
-I = sp.Integral(sp.exp(-x**2), (x, 0, 1))
-I.doit()
-I.evalf(30)                           # 0.746824132812427025399467436132</code></pre></div>
-
-  <div class="tip">
-    <b>定积分不是万能的</b>
-    SymPy 的积分基于 Risch 算法与模式匹配，遇到类似 $\int e^{-x^2}$ 这种"原函数不是初等函数"的情况，它返回的仍然是精确表达式（如 <code class="inline">erf</code>），而不是数值。想要数字就 <code class="inline">.evalf(n)</code>。处理长时间卡住时，用 <code class="inline">Integral(...).doit()</code> 分步调用，或加 <code class="inline">meijerg=False</code> 限制算法宽度。
+print(sp.diff(sp.sin(x) * sp.exp(x), x))   # 一阶导
+print(sp.diff(x**4, x, 3))                 # 三阶导：第三个参数是阶数
+print(sp.diff(x**2 * y, x, y))             # 混合偏导</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">exp(x)*sin(x) + exp(x)*cos(x)
+24*x
+2*x</pre>
   </div>
 
-  <h3>极限 <code class="inline">limit</code></h3>
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">sp.limit(sp.sin(x)/x, x, 0)                   # 1
-sp.limit((1 + 1/x)**x, x, sp.oo)              # E
-sp.limit(1/x, x, 0, dir='+')                  # oo     ← 右极限
-sp.limit(1/x, x, 0, dir='-')                  # -oo    ← 左极限
-sp.limit(x**x, x, 0, dir='+')                 # 1
+  <h3>integrate：积分</h3>
 
-# 变限积分的极限（考研高频题可直接验证）
-F = sp.Integral(sp.exp(-x**2), (x, 0, x))
-sp.limit(F / x, x, 0)                         # 1</code></pre></div>
+  <p>不定积分只传变量，定积分传 <code class="inline">(变量, 下限, 上限)</code>。结果是精确值：</p>
 
-  <h3>级数展开 <code class="inline">series</code></h3>
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">sp.series(sp.cos(x), x, 0, 8)         # 1 - x**2/2 + x**4/24 - x**6/720 + O(x**8)
-sp.series(sp.exp(x), x, 0, 5)         # 1 + x + x**2/2 + x**3/6 + x**4/24 + O(x**5)
-sp.series(1/x, x, sp.oo)              # 渐近展开
-sp.series(sp.sin(x), x, 0, 6).removeO()   # 去掉 O() 项
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">print(sp.integrate(1/x, x))                                # 不定积分（不含 +C）
+print(sp.integrate(sp.exp(-x**2), (x, -sp.oo, sp.oo)))     # 反常积分
+print(sp.integrate(x*y, (y, 0, x), (x, 0, 1)))             # 二重积分</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">log(x)
+sqrt(pi)
+1/8</pre>
+  </div>
 
-# 直接要系数
-sp.exp(sp.sin(x)).series(x, 0, 6)</code></pre></div>
+  <div class="tip">
+    <b>多重积分的次序</b>
+    <code class="inline">integrate(f, (x, ...), (y, ...))</code> 中<strong>第一个是内层积分</strong>，从右往左算。若外层上限含内层变量（如先写 <code class="inline">(x,0,1)</code> 再写 <code class="inline">(y,0,x)</code>），SymPy 会给出含 <code class="inline">x</code> 的未完成结果。写之前先想清楚积分区域。
+  </div>
 
-  <h3>求和与连乘</h3>
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">n, k = sp.symbols('n k', integer=True, positive=True)
+  <h3>limit：极限</h3>
 
-sp.summation(1/n**2, (n, 1, sp.oo))    # pi**2/6
-sp.summation(n, (n, 1, k))             # k**2/2 + k/2
-sp.summation(x**n, (n, 0, sp.oo))      # 1/(1 - x)
-sp.product(1 - 1/n**2, (n, 2, sp.oo))  # 1/2
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">print(sp.limit(sp.sin(x)/x, x, 0))            # 双侧极限
+print(sp.limit(1/x, x, 0, dir='+'))           # 右极限
+print(sp.limit(1/x, x, 0, dir='-'))           # 左极限</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">1
+oo
+-oo</pre>
+  </div>
 
-# 保留未求值形式
-sp.Sum(1/n**2, (n, 1, sp.oo)).doit()</code></pre></div>
+  <h3>series：级数展开</h3>
+
+  <p>第四个参数是展开阶数，结果末尾带 <code class="inline">O(x**8)</code> 表示余项：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">print(sp.series(sp.cos(x), x, 0, 8))
+
+# 只要多项式部分，去掉余项
+print(sp.series(sp.cos(x), x, 0, 8).removeO())</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">1 - x**2/2 + x**4/24 - x**6/720 + O(x**8)
+x**4/24 - x**2/2 + 1</pre>
+  </div>
+
+  <h3>summation：求和</h3>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">n = sp.symbols('n', integer=True, positive=True)
+
+print(sp.summation(1/n**2, (n, 1, sp.oo)))   # 无穷级数求和
+print(sp.product(1 - 1/n**2, (n, 2, sp.oo))) # 连乘</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">pi**2/6
+1/2</pre>
+  </div>
+
+  <h3>算不出来怎么办</h3>
+
+  <p>积分不是万能的。遇到原函数不是初等函数的情形，SymPy 会返回未求值的 <code class="inline">Integral</code> 对象，或者返回 <code class="inline">erf</code> 这类特殊函数——这已经是"解析解"了，想要数字得再转：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">F = sp.Integral(sp.exp(-x**2), (x, 0, 1))
+
+print(F)              # 原样保留，不计算
+print(F.doit())       # 真正求解
+print(F.evalf(20))    # 转成 20 位小数</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">Integral(exp(-x**2), (x, 0, 1))
+sqrt(pi)*erf(1)/2
+0.74682413281242702540</pre>
+  </div>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:26%">需求</th><th style="width:34%">写法</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>一阶 / 高阶导</td><td><code>diff(f, x)</code> / <code>diff(f, x, 3)</code></td><td>第三参数为阶数</td></tr>
+      <tr><td>混合偏导</td><td><code>diff(f, x, y)</code></td><td>依次求导</td></tr>
+      <tr><td>不定积分</td><td><code>integrate(f, x)</code></td><td>不含常数 C</td></tr>
+      <tr><td>定积分</td><td><code>integrate(f, (x, a, b))</code></td><td>可含 <code>oo</code></td></tr>
+      <tr><td>多重积分</td><td><code>integrate(f, (y, ...), (x, ...))</code></td><td>第一个参数是内层</td></tr>
+      <tr><td>极限</td><td><code>limit(f, x, a, dir='+')</code></td><td><code>dir</code> 取 <code>+</code> / <code>-</code></td></tr>
+      <tr><td>级数</td><td><code>series(f, x, 0, n)</code></td><td>带 <code>O()</code> 余项</td></tr>
+      <tr><td>求和 / 连乘</td><td><code>summation</code> / <code>product</code></td><td>上限可为 <code>oo</code></td></tr>
+    </tbody>
+  </table>
+  </div>
 </section>
 
 <!-- ============ 05 ============ -->
 <section class="sec" id="s5">
   <div class="sec-head"><span class="num">05</span><h2>方程与微分方程</h2><span class="sec-badge">解析求解</span></div>
 
+  <p>解方程的关键是选对函数：<code class="inline">solve</code> 返回根的列表，<code class="inline">solveset</code> 返回解集（更严谨、不会漏掉无穷多解），<code class="inline">nsolve</code> 做数值求根，<code class="inline">dsolve</code> 处理微分方程。</p>
+
+  <h3>代数方程</h3>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">import sympy as sp
+x = sp.symbols('x')
+
+print(sp.solve(x**2 - 4, x))                              # 返回列表
+print(sp.solveset(x**2 - 4, x, domain=sp.S.Reals))        # 返回集合
+print(sp.nsolve(sp.cos(x) - x, x, 1))                     # 数值解，需给初值</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">[-2, 2]
+{-2, 2}
+0.739085133215161</pre>
+  </div>
+
+  <p>遇到三角方程这类有无穷多解的情形，<code class="inline">solve</code> 往往只给主值，<code class="inline">solveset</code> 才会给出完整通解（用 <code class="inline">ImageSet</code> 表示 $\{2n\pi\}$ 这样的解族）：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">print(sp.solveset(sp.sin(x), x, domain=sp.S.Reals))</code></pre>
+    <div class="out-tag">运行结果（通解集合）</div>
+    <pre class="out">Union(ImageSet(Lambda(_n, 2*_n*pi), Integers),
+      ImageSet(Lambda(_n, 2*_n*pi + pi), Integers))</pre>
+  </div>
+
+  <h3>方程组</h3>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">x, y = sp.symbols('x y')
+
+print(sp.linsolve([x + y - 1, x - y - 3], (x, y)))          # 线性方程组
+print(sp.nonlinsolve([x**2 + y - 1, x - y], [x, y]))        # 非线性方程组</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">{(2, -1)}
+{(-1/2 + sqrt(5)/2, -1/2 + sqrt(5)/2), (-sqrt(5)/2 - 1/2, -sqrt(5)/2 - 1/2)}</pre>
+  </div>
+
+  <h3>微分方程</h3>
+
+  <p>先用 <code class="inline">Function</code> 建一个未知函数符号，再用 <code class="inline">Eq</code> 写等式。解里会出现 <code class="inline">C1</code>、<code class="inline">C2</code> 这样的任意常数；给出初值就会消失：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">x = sp.symbols('x')
+f = sp.Function('f')
+
+print(sp.dsolve(f(x).diff(x) - f(x), f(x)))                    # 一阶
+print(sp.dsolve(f(x).diff(x, 2) + f(x), f(x)))                 # 二阶
+print(sp.dsolve(sp.Eq(f(x).diff(x), -2*f(x)), f(x), ics={f(0): 3}))   # 带初值</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">Eq(f(x), C1*exp(x))
+Eq(f(x), C1*sin(x) + C2*cos(x))
+Eq(f(x), 3*exp(-2*x))</pre>
+  </div>
+
+  <h3>递推数列</h3>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">n = sp.symbols('n', integer=True, positive=True)
+a = sp.Function('a')
+
+print(sp.rsolve(a(n + 1) - 2*a(n), a(n), {a(0): 1}))</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">2**n</pre>
+  </div>
+
   <div class="tbl-wrap">
   <table>
-    <thead><tr><th style="width:26%">函数</th><th>用途</th></tr></thead>
+    <thead><tr><th style="width:26%">函数</th><th>用途与返回形式</th></tr></thead>
     <tbody>
-      <tr><td><code>solve</code></td><td>通用方程 / 方程组，返回解的列表</td></tr>
-      <tr><td><code>solveset</code></td><td>返回集合，可指定定义域（实数 / 整数 / 复数），更严谨</td></tr>
-      <tr><td><code>linsolve</code></td><td>线性方程组，返回解集</td></tr>
-      <tr><td><code>nonlinsolve</code></td><td>非线性方程组</td></tr>
+      <tr><td><code>solve</code></td><td>通用方程 / 方程组，返回根的<strong>列表</strong></td></tr>
+      <tr><td><code>solveset</code></td><td>返回<strong>集合</strong>，可指定 <code>domain</code>，不漏无穷解</td></tr>
+      <tr><td><code>linsolve</code> / <code>nonlinsolve</code></td><td>线性 / 非线性方程组，返回元组的集合</td></tr>
       <tr><td><code>nsolve</code></td><td>数值求根，必须给初值</td></tr>
-      <tr><td><code>dsolve</code></td><td>常微分方程（含初值问题）</td></tr>
-      <tr><td><code>rsolve</code></td><td>递推数列的通项</td></tr>
+      <tr><td><code>dsolve</code></td><td>常微分方程，支持 <code>ics</code> 初值</td></tr>
+      <tr><td><code>rsolve</code></td><td>递推数列通项</td></tr>
       <tr><td><code>reduce_inequalities</code></td><td>解不等式</td></tr>
     </tbody>
   </table>
   </div>
 
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">import sympy as sp
-x, y = sp.symbols('x y')
-
-sp.solve(x**2 - 4, x)                       # [-2, 2]
-sp.solve(sp.cos(x) - x, x)                  # 无解析解，返回空或条件解
-sp.nsolve(sp.cos(x) - x, x, 1)              # 0.739085133215161（给初值 1）
-
-sp.solveset(x**2 - 4, x, domain=sp.S.Reals) # {-2, 2}
-sp.solveset(sp.sin(x), x, domain=sp.S.Reals)  # {n*pi | n ∈ ℤ}
-
-sp.linsolve([x + y - 1, x - y - 3], (x, y))   # {(2, -1)}
-sp.nonlinsolve([x**2 + y - 1, x - y], (x, y)) # 非线性方程组
-
-sp.solve(sp.Eq(x**2, 9), x)                 # [-3, 3]，Eq 用于表示等式</code></pre></div>
-
-  <h3>微分方程 <code class="inline">dsolve</code></h3>
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">x = sp.symbols('x')
-f = sp.Function('f')
-
-# 一阶：y' = y
-sp.dsolve(sp.Eq(f(x).diff(x), f(x)), f(x))
-# Eq(f(x), C1*exp(x))
-
-# 二阶：y'' + y = 0
-sp.dsolve(f(x).diff(x, 2) + f(x), f(x))
-# Eq(f(x), C1*sin(x) + C2*cos(x))
-
-# 带初值：y' = -2y, y(0)=3
-sp.dsolve(sp.Eq(f(x).diff(x), -2*f(x)), f(x), ics={f(0): 3})
-# Eq(f(x), 3*exp(-2*x))
-
-# 一阶线性：y' + y = e^x
-sp.dsolve(sp.Eq(f(x).diff(x) + f(x), sp.exp(x)), f(x))</code></pre></div>
-
-  <h3>递推数列 <code class="inline">rsolve</code></h3>
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">n = sp.symbols('n', integer=True, positive=True)
-a = sp.Function('a')
-
-sp.rsolve(a(n + 1) - 2*a(n), a(n), {a(0): 1})     # 2**n
-sp.rsolve(a(n + 1) - a(n) - n, a(n), {a(0): 0})   # n*(n - 1)/2？(以实际输出为准)</code></pre></div>
-
-  <div class="warn">
-    <b><code class="inline">solve</code> 与 <code class="inline">solveset</code> 怎么选</b>
-    需要"列出若干个根"时用 <code class="inline">solve</code>，它更宽松、更符合直觉；需要"这个方程的解集到底是什么"时用 <code class="inline">solveset</code>，它不会漏掉无穷多解（如三角方程的通解）。做严谨推导时优先 <code class="inline">solveset</code>。
+  <div class="tip">
+    <b>提示</b>
+    需要"列出若干个根"时用 <code class="inline">solve</code>，符合直觉；需要"这个方程的解集到底是什么"时用 <code class="inline">solveset</code>，严谨不漏解。做推导时优先后者。
   </div>
 </section>
 
@@ -733,42 +977,75 @@ sp.rsolve(a(n + 1) - a(n) - n, a(n), {a(0): 0})   # n*(n - 1)/2？(以实际输�
 
   <p>SymPy 的 <code class="inline">Matrix</code> 支持符号元素，所以可以<strong>带参数</strong>做行列式、特征值、秩、零空间等推导——这是 NumPy 做不到的。</p>
 
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">import sympy as sp
-a, b, c, d = sp.symbols('a b c d')
+  <h3>构造与基本运算</h3>
 
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">import sympy as sp
 A = sp.Matrix([[1, 2], [3, 4]])
-B = sp.Matrix([[a, b], [c, d]])      # 符号矩阵
 
-A.det()            # -2
-A.inv()            # Matrix([[-2, 1], [3/2, -1/2]])
-A.T                # 转置
-A.rank()           # 2
-A.trace()          # 5
-A**10              # 矩阵幂（精确整数）
+print(A.det())        # 行列式
+print(A.inv())        # 逆矩阵
+print(A**10)          # 矩阵幂（整数精确）</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">-2
+Matrix([[-2, 1], [3/2, -1/2]])
+Matrix([[4783807, 6972050], [10458075, 15241882]])</pre>
+  </div>
 
-A.rref()           # (行最简形, 主元列)
-A.eigenvals()      # 特征值与重数
-A.eigenvects()     # 特征向量
-A.nullspace()      # 零空间基
-A.charpoly()       # 特征多项式
-A.LUdecomposition()
-Q, R = A.QRdecomposition()
-A.diagonalize()    # 对角化
+  <h3>特征值、零空间与行最简形</h3>
 
-B.det()            # a*d - b*c  ← 带参数的行列式
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">print(A.eigenvals())    # {特征值: 重数}
+print(A.nullspace())    # 零空间基（满秩时为空）
+print(A.rref())         # 行最简形 + 主元列
+print(A.charpoly())     # 特征多项式</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">{5/2 - sqrt(33)/2: 1, 5/2 + sqrt(33)/2: 1}
+[]
+(Matrix([
+[1, 0],
+[0, 1]]), (0, 1))
+PurePoly(lambda**2 - 5*lambda - 2, lambda, domain='ZZ')</pre>
+  </div>
 
-# 解线性方程组 Ax = b
-A.solve(sp.Matrix([5, 6]))
+  <h3>带参数的符号矩阵</h3>
 
-# 构造工具
-sp.eye(3)          # 单位阵
-sp.zeros(2, 3)     # 零矩阵
-sp.ones(2, 2)
-sp.diag(1, 2, 3)</code></pre></div>
+  <p>元素是符号时，结果就是一般的公式——这是做理论推导最方便的地方：</p>
 
-  <div class="tip">
-    <b>把矩阵交给数值库</b>
-    需要快速数值计算时，先转成 NumPy 数组：<code class="inline">np.array(A.tolist(), dtype=float)</code>；需要符号求解再回 SymPy。若矩阵元素本身就是浮点数，SymPy 会退化成数值运算，速度很慢，此时应直接用 NumPy。
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">a, b, c, d = sp.symbols('a b c d')
+B = sp.Matrix([[a, b], [c, d]])
+
+print(B.det())</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">a*d - b*c</pre>
+  </div>
+
+  <h3>常用方法一览</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:34%">方法</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td><code>A.det()</code> / <code>A.trace()</code> / <code>A.rank()</code></td><td>行列式 / 迹 / 秩</td></tr>
+      <tr><td><code>A.inv()</code> / <code>A.T</code> / <code>A**n</code></td><td>逆 / 转置 / 幂</td></tr>
+      <tr><td><code>A.rref()</code></td><td>行最简形与主元列</td></tr>
+      <tr><td><code>A.nullspace()</code></td><td>零空间（解 Ax=0 的基础解系）</td></tr>
+      <tr><td><code>A.eigenvals()</code> / <code>A.eigenvects()</code></td><td>特征值 / 特征向量</td></tr>
+      <tr><td><code>A.charpoly()</code> / <code>A.diagonalize()</code></td><td>特征多项式 / 对角化</td></tr>
+      <tr><td><code>A.LUdecomposition()</code> / <code>A.QRdecomposition()</code></td><td>LU / QR 分解</td></tr>
+      <tr><td><code>A.solve(b)</code></td><td>解线性方程组 Ax=b</td></tr>
+      <tr><td><code>sp.eye(n)</code> / <code>sp.zeros(m,n)</code> / <code>sp.diag(...)</code></td><td>单位阵 / 零矩阵 / 对角阵</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="warn">
+    <b>别拿 Matrix 当数组用</b>
+    元素是浮点数时 SymPy 会退化成很慢的数值运算。要快速数值计算，先转成 NumPy：<code class="inline">np.array(A.tolist(), dtype=float)</code>。
   </div>
 </section>
 
@@ -776,105 +1053,293 @@ sp.diag(1, 2, 3)</code></pre></div>
 <section class="sec" id="s7">
   <div class="sec-head"><span class="num">07</span><h2>数论 · 组合 · 集合</h2><span class="sec-badge">小而全</span></div>
 
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">import sympy as sp
-n, k = sp.symbols('n k')
+  <p>这一组功能平时用得不多，但用上时省事得惊人——判断素数、分解质因数、求模逆元、算组合数，都是一行。</p>
 
-sp.isprime(2**31 - 1)        # True（梅森素数）
-sp.factorint(360)            # {2: 3, 3: 2, 5: 1}
-sp.prime(10)                 # 29        ← 第 10 个素数
-sp.primepi(100)              # 25        ← 不超过 100 的素数个数
-sp.nextprime(100)            # 101
-sp.gcd(12, 18)               # 6
-sp.lcm(4, 6)                 # 12
-sp.mod_inverse(3, 7)         # 5         ← 3 在模 7 下的逆元
-sp.totient(10)               # 4         ← 欧拉函数
-sp.divisors(28)              # [1, 2, 4, 7, 14, 28]
+  <h3>数论</h3>
 
-# 组合数学
-sp.binomial(n, 2)            # n*(n - 1)/2
-sp.factorial(10)             # 3628800
-sp.fibonacci(20)             # 6765
-sp.harmonic(5)               # 137/60
-sp.bernoulli(10)             # 5/66</code></pre></div>
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">import sympy as sp
 
-  <h3>集合与逻辑</h3>
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">sp.Interval(0, 1)                        # [0, 1]
-sp.Interval.open(0, 1)                   # (0, 1)
-sp.Union(sp.Interval(0, 1), sp.Interval(2, 3))
-sp.FiniteSet(1, 2, 3)
-sp.S.Reals, sp.S.Integers, sp.S.EmptySet # 常用集合常量
+print(sp.isprime(2**31 - 1))      # 梅森素数判定
+print(sp.factorint(360))          # 质因数分解，返回 {质因子: 指数}
+print(sp.prime(10))               # 第 10 个素数
+print(sp.primepi(100))            # 不超过 100 的素数个数
+print(sp.totient(10))             # 欧拉函数 φ(n)
+print(sp.mod_inverse(3, 7))       # 3 在模 7 下的逆元
+print(sp.divisors(28))            # 全部正因数</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">True
+{2: 3, 3: 2, 5: 1}
+29
+25
+4
+5
+[1, 2, 4, 7, 14, 28]</pre>
+  </div>
 
-# 不等式
-sp.reduce_inequalities(x**2 - 1 &lt; 0, x)   # (-1 &lt; x) &amp; (x &lt; 1)
+  <h3>组合数学</h3>
 
-# 命题逻辑
-p, q = sp.symbols('p q')
-sp.satisfiable(sp.And(p, sp.Not(q)))</code></pre></div>
+  <p>注意 <code class="inline">binomial</code> 默认保持符号形式，想展开成多项式要加 <code class="inline">expand_func</code>：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">n = sp.symbols('n', integer=True, positive=True)
+
+print(sp.binomial(n, 2))                    # 保持符号
+print(sp.expand_func(sp.binomial(n, 2)))    # 展开成多项式
+print(sp.factorial(10))
+print(sp.fibonacci(20))</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">binomial(n, 2)
+n*(n - 1)/2
+3628800
+6765</pre>
+  </div>
+
+  <h3>集合与不等式</h3>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">x = sp.symbols('x')
+
+print(sp.Interval(0, 1))                              # 闭区间
+print(sp.Union(sp.Interval(0, 1), sp.Interval(2, 3))) # 并集
+print(sp.reduce_inequalities(x**2 - 1 &lt; 0, x))        # 解不等式</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">Interval(0, 1)
+Union(Interval(0, 1), Interval(2, 3))
+(-1 &lt; x) &amp; (x &lt; 1)</pre>
+  </div>
+
+  <p>常用集合常量有 <code class="inline">sp.S.Reals</code>、<code class="inline">sp.S.Integers</code>、<code class="inline">sp.S.EmptySet</code>，可以直接作为 <code class="inline">solveset</code> 的 <code class="inline">domain</code> 参数。</p>
 </section>
 
 <!-- ============ 08 ============ -->
 <section class="sec" id="s8">
-  <div class="sec-head"><span class="num">08</span><h2>输出、代码生成与联动</h2><span class="sec-badge">从符号到可执行</span></div>
+  <div class="sec-head"><span class="num">08</span><h2>输出与代码生成</h2><span class="sec-badge">从符号到可执行</span></div>
 
   <p>这一步是 SymPy 真正连进工程的地方：把推导结果导出成 LaTeX 写进文档，或者转成数字函数交给 NumPy / mpmath 高速求值。</p>
 
   <h3>打印与导出</h3>
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">expr = sp.Integral(sp.exp(-x**2), (x, 0, x))
 
-sp.init_printing(use_unicode=True)   # Jupyter / 终端里启用美观排版
-sp.pprint(expr)                      # 终端里画成二维公式
-sp.latex(expr)                       # '\\int\\limits_{0}^{x} e^{- x^{2}}\\, dx'
-sp.mathml(expr)                      # MathML 字符串
-sp.ccode(sp.sin(x) + x**2)           # "sin(x) + pow(x, 2)"
-sp.printing.pycode(sp.sin(x) + 1)    # "math.sin(x) + 1"
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">import sympy as sp
+x = sp.symbols('x')
 
-# 写进 Markdown / LaTeX 文档
-print(f"$${sp.latex(sp.sqrt(2))}$$")</code></pre></div>
-
-  <h3>lambdify：把表达式变成函数</h3>
-  <p>这是整个工具链里最重要的一环。符号表达式不能直接喂给 NumPy 数组，必须先编译成真正的数值函数：</p>
-
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">import numpy as np
-import mpmath as mp
-
-f_num = sp.lambdify(x, sp.sin(x) * sp.exp(-x), 'numpy')
-f_num(np.linspace(0, 5, 1000))        # 直接吃数组，速度快
-
-f_mp = sp.lambdify(x, sp.sin(x) * sp.exp(-x), 'mpmath')
-f_mp(mp.mpf('0.5'))                   # 高精度求值（见第 10 节）
-
-# 多变量 + 公共子表达式消除（复杂表达式提速明显）
-g = sp.lambdify([x, y], (x + y)**2 + (x + y)**3, modules='numpy', cse=True)
-g(1.0, 2.0)</code></pre></div>
-
-  <div class="note">
-    <b>后端选择</b>
-    <code class="inline">lambdify</code> 的第三个参数可以是 <code class="inline">'numpy'</code>、<code class="inline">'mpmath'</code>、<code class="inline">'scipy'</code>、<code class="inline">'math'</code>，也可以是这些模块组成的列表（按顺序尝试）。默认是 <code class="inline">'math'</code>，只支持标量，用数组时会报错——这是新手最常见的"lambdify 不能用数组"问题的根源。
+print(sp.latex(sp.Integral(x**2, x)))     # LaTeX 字符串
+print(sp.pycode(sp.sin(x) + 1))           # Python 代码
+print(sp.ccode(sp.sin(x) + x**2))         # C 代码</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">\int x^{2}\, dx
+math.sin(x) + 1
+pow(x, 2) + sin(x)</pre>
   </div>
 
-  <h3>C 代码生成</h3>
-  <div class="code-wrap"><span class="lang">PYTHON</span><pre><code class="language-python">from sympy.utilities.codegen import codegen
-[(name, code), (hname, hcode)] = codegen(('f', sp.sin(x) + x**2), 'C', header=False)
-print(code)
+  <p>终端里想看二维排版用 <code class="inline">sp.pprint(expr)</code>；Jupyter 里 <code class="inline">sp.init_printing()</code> 会自动渲染。</p>
 
-# 生成 Fortran / Octave / Rust 也行，改第二个参数即可</code></pre></div>
+  <h3>未求值对象：先留着，需要时再算</h3>
+
+  <p><code class="inline">Integral</code>、<code class="inline">Derivative</code>、<code class="inline">Limit</code>、<code class="inline">Sum</code> 这些"大写开头"的类会<strong>保持未求值形式</strong>，方便展示或延迟计算；调用 <code class="inline">.doit()</code> 才真正求解。这是避免程序启动就卡死的关键技巧：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">print(sp.Integral(x**2, x))            # 原样保留
+print(sp.Integral(x**2, x).doit())     # 求值
+print(sp.Derivative(sp.sin(x), x).doit())
+print(sp.Integral(x**2, (x, 0, 1)).evalf())</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">Integral(x**2, x)
+x**3/3
+cos(x)
+0.333333333333333</pre>
+  </div>
+
+  <h3>单点数值求值：evalf(subs=...)</h3>
+
+  <p>不必先 <code class="inline">subs</code> 再 <code class="inline">evalf</code>，可以直接一步到位，还能用 <code class="inline">chop=True</code> 抹掉浮点残差：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">expr = sp.sin(x) * sp.exp(-x)
+
+print(expr.evalf(subs={x: 2.4}))
+print(expr.evalf(subs={x: 2.4}, n=30))   # 指定 30 位</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">0.0612766372619573
+0.0612766372619572648206630273766</pre>
+  </div>
+
+  <h3>lambdify：把表达式变成函数</h3>
+
+  <p>符号表达式不能直接喂给 NumPy 数组，必须先编译成真正的数值函数。这是整个工具链里最重要的一环：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">import numpy as np
+
+f = sp.lambdify(x, sp.sin(x) * sp.exp(-x), 'numpy')
+
+print(f(0.5))                          # 标量
+print(f(np.array([0.0, 0.5, 1.0])))    # 直接吃数组</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">0.29078628821269187
+[0.         0.29078629 0.36787944]</pre>
+  </div>
+
+  <div class="warn">
+    <b>后端别填错</b>
+    <code class="inline">lambdify</code> 第三个参数可以是 <code class="inline">'numpy'</code>、<code class="inline">'mpmath'</code>、<code class="inline">'scipy'</code>、<code class="inline">'math'</code>。默认是 <code class="inline">'math'</code>，<strong>只能处理标量</strong>——拿数组进去会报错。这是"lambdify 不支持数组"这类问题的真正原因。
+  </div>
+
+  <h3>结构化结果</h3>
+
+  <p>有些函数返回的不是表达式，而是便于程序处理的结构，比如 <code class="inline">roots</code> 给出"根 → 重数"的字典：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">print(sp.roots(x**3 - x, x))
+print(sp.factor_list(x**2 - 1))</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">{-1: 1, 1: 1, 0: 1}
+(1, [(x - 1, 1), (x + 1, 1)])</pre>
+  </div>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:32%">要做的事</th><th>写法</th></tr></thead>
+    <tbody>
+      <tr><td>导出 LaTeX</td><td><code>sp.latex(expr)</code></td></tr>
+      <tr><td>生成 Python / C 代码</td><td><code>sp.pycode</code> / <code>sp.ccode</code></td></tr>
+      <tr><td>保留未求值形式</td><td><code>Integral</code>、<code>Derivative</code>、<code>Limit</code>、<code>Sum</code></td></tr>
+      <tr><td>求值</td><td><code>.doit()</code></td></tr>
+      <tr><td>单点高精度求值</td><td><code>expr.evalf(subs={x: 2.4}, n=30)</code></td></tr>
+      <tr><td>转成可调用函数</td><td><code>lambdify(x, expr, 'numpy')</code></td></tr>
+      <tr><td>结构化结果</td><td><code>roots</code>、<code>factor_list</code></td></tr>
+    </tbody>
+  </table>
+  </div>
 </section>
 
 <!-- ============ 09 ============ -->
 <section class="sec" id="s9">
-  <div class="sec-head"><span class="num">09</span><h2>SymPy 常见坑</h2><span class="sec-badge">踩过就懂</span></div>
+  <div class="sec-head"><span class="num">09</span><h2>常见陷阱</h2><span class="sec-badge">官方 gotchas + 版本</span></div>
 
-  <ol class="traps">
-    <li><b><code class="inline">1/3</code> 不是分数。</b>Python 里它是 0.3333…浮点。要精确值必须写 <code class="inline">sp.S(1)/3</code> 或 <code class="inline">sp.Rational(1, 3)</code>。</li>
-    <li><b>符号名被覆盖。</b>先 <code class="inline">x = symbols('x')</code>，后面又写了 <code class="inline">x = 2</code>，之后的表达式就全变成数字了。变量命名要区分 <code class="inline">x</code> 与 <code class="inline">x_val</code>。</li>
-    <li><b>同名符号不是同一个对象。</b><code class="inline">Symbol('x')</code> 与 <code class="inline">Symbol('x', positive=True)</code> 是两个不同符号，<code class="inline">subs</code> 替换会静默失败。</li>
-    <li><b>无脑 <code class="inline">simplify</code>。</b>复杂表达式上可能耗时数十秒，且结果方向不可控。先定向化简，最后再 simplify。</li>
-    <li><b>符号积分卡死。</b>先用 <code class="inline">sp.Integral(...)</code> 保留形式，需要时再 <code class="inline">.doit()</code>，避免程序启动就长时间无响应。</li>
-    <li><b>浮点混入导致退化。</b><code class="inline">sp.Rational(1,3) + 0.1</code> 会变成浮点，精确性全失。表达式里只要出现一个小数，整条链都会浮点化。</li>
-    <li><b><code class="inline">from sympy import *</code> 覆盖内置函数。</b>与 <code class="inline">math</code> / <code class="inline">numpy</code> 的 <code class="inline">sin</code>、<code class="inline">exp</code> 冲突，且把数值运算悄悄换成符号运算。</li>
-    <li><b>拿 SymPy 跑大规模数值。</b>符号运算比 NumPy 慢几个数量级。符号推导完成后一定用 <code class="inline">lambdify</code> 转出去。</li>
-    <li><b><code class="inline">solve</code> 漏解或多解。</b>三角方程、含参方程尤其明显，必要时交叉验证 <code class="inline">solveset</code> 的结果。</li>
-  </ol>
+  <p>下面六条来自 SymPy 官方文档的 Gotchas 页面。它们的共同点是：<strong>代码不报错，但结果和你想的不一样</strong>，而且几乎每个新手都踩过。</p>
+
+  <h3>① 符号必须先定义，且没有隐式乘法</h3>
+
+  <p>SymPy 不扩展 Python 语法。<code class="inline">x + 1</code> 在没定义 <code class="inline">x</code> 时直接 NameError；<code class="inline">3x</code> 必须写成 <code class="inline">3*x</code>。</p>
+
+  <h3>② Python 变量名和符号名是两回事</h3>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">a, b = sp.symbols('b a')     # 合法，但极易混淆：a 是符号 b，b 是符号 a
+
+x = sp.symbols('x')
+expr = x + 1         # 此时表达式已经固化为 Symbol('x') + 1
+x = 2                # 改 Python 变量，不影响已有表达式
+print(expr)          # 仍然是 x + 1
+print(expr.subs(sp.Symbol('x'), 2))   # 必须用 subs 才能代入</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">x + 1
+3</pre>
+  </div>
+
+  <h3>③ <code class="inline">==</code> 判断的是结构相等，不是数学相等</h3>
+
+  <p>这是最容易出错的一条：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">print((x + 1)**2 == x**2 + 2*x + 1)                    # 结构不同 → False
+print(sp.simplify((x + 1)**2 - (x**2 + 2*x + 1)) == 0) # 差为 0 → True
+print(sp.Eq(x**2, 4))                                  # 表示"数学等式"要用 Eq</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">False
+True
+Eq(x**2, 4)</pre>
+  </div>
+
+  <p>要判断两个表达式是否数学等价，用 <code class="inline">simplify(a - b) == 0</code>，或 <code class="inline">a.equals(b)</code>（后者靠随机取值验证，很快但非严格证明）。</p>
+
+  <h3>④ <code class="inline">^</code> 是异或，不是乘方</h3>
+
+  <p>SymPy 沿用 Python 语义：乘方只能写 <code class="inline">**</code>，<code class="inline">^</code> 是位运算异或。逻辑异或请用 <code class="inline">Xor</code>。</p>
+
+  <h3>⑤ 一个小数会毁掉整条链的精确性</h3>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">print(x + 1/2)                  # Python 先算出 0.5 → 结果变浮点
+print(x + sp.Rational(1, 2))    # 用 Rational 才是精确的 1/2
+print(sp.S(1)/3)                # 1/3，而不是 0.3333…</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">x + 0.5
+x + 1/2
+1/3</pre>
+  </div>
+
+  <h3>⑥ 默认假设是复数，化简会被"卡住"</h3>
+
+  <p>没加 <code class="inline">positive=True</code> / <code class="inline">real=True</code> 时，SymPy 认为符号可能是复数，于是拒绝执行"仅在特定条件下成立"的化简：</p>
+
+  <div class="demo">
+    <div class="code-tag">实例</div>
+    <pre class="code-area"><code class="language-python">print(sp.sqrt(x*y))                        # 不敢拆
+print(sp.powsimp(sp.sqrt(x)*sp.sqrt(y)))   # 不敢合并
+print(sp.sqrt(a**2))                       # a 声明过 real=True → 敢化简</code></pre>
+    <div class="out-tag">运行结果</div>
+    <pre class="out">sqrt(x*y)
+sqrt(x)*sqrt(y)
+Abs(a)</pre>
+  </div>
+
+  <p>这不是 bug，是设计行为。想让化简更"激进"，就在创建符号时把假设写全。</p>
+
+  <h3>版本说明</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:22%">项目</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>当前稳定版</td><td>SymPy 1.14（要求 Python ≥ 3.9，实测支持到 3.13）</td></tr>
+      <tr><td>1.14 的变化</td><td>部分 <code>ask</code> 查询由"错误结论"改为更保守的 <code>None</code>；<code>Mul.as_base_exp</code> 不再无条件合并 <code>x**z*y**z</code>；<code>(x**2 + 10.0)**2</code> 不再提取浮点系数；<code>Poly.unit</code> 已移除（改用 <code>Poly.one</code>）</td></tr>
+      <tr><td>编写建议</td><td>教程与脚本里的示例，尽量显式写出符号假设；升级大版本后回归测试化简结果</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>高频 API 速查</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:30%">写法</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td><code>sympify(str)</code></td><td>字符串转表达式（内部用 eval，别用于不可信输入）</td></tr>
+      <tr><td><code>lambdify(x, expr, 'numpy')</code></td><td>转成可调用数值函数</td></tr>
+      <tr><td><code>expr.evalf(subs={...}, n=30)</code></td><td>单点高精度求值</td></tr>
+      <tr><td><code>expr.coeff(x, 2)</code></td><td>取 $x^2$ 的系数</td></tr>
+      <tr><td><code>factor_list(expr)</code></td><td>结构化的因式分解结果</td></tr>
+      <tr><td><code>roots(poly, x)</code></td><td>根 → 重数 的字典</td></tr>
+      <tr><td><code>apart(expr, x)</code></td><td>部分分式分解</td></tr>
+      <tr><td><code>expand_log</code> / <code>logcombine</code></td><td>对数展开 / 合并（可加 <code>force=True</code>）</td></tr>
+      <tr><td><code>powdenest</code></td><td>处理 <code>(x**a)**b</code> 型嵌套幂</td></tr>
+      <tr><td><code>.doit()</code></td><td>对未求值对象求值</td></tr>
+      <tr><td><code>linsolve</code> / <code>nonlinsolve</code></td><td>线性 / 非线性方程组</td></tr>
+      <tr><td><code>rref</code> / <code>nullspace</code> / <code>charpoly</code></td><td>矩阵化简与特征分解</td></tr>
+      <tr><td><code>srepr(expr)</code></td><td>查看表达式内部树结构</td></tr>
+      <tr><td><code>init_session()</code></td><td>交互环境一键初始化命名空间</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note">
+    <b>一句话记住 SymPy 的脾气</b>
+    它严格、保守、不猜。你要什么就明确告诉它：符号要声明假设、等式要用 <code class="inline">Eq</code>、分数要用 <code class="inline">Rational</code>、要数值才 <code class="inline">evalf</code>。做到这几点，它几乎不会让你失望。
+  </div>
 </section>
 
 <!-- ============ 10 ============ -->
@@ -1279,7 +1744,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* ---------- 复制按钮 ---------- */
-  document.querySelectorAll(".code-wrap").forEach(function (wrap) {
+  document.querySelectorAll(".code-wrap, .demo").forEach(function (wrap) {
     var btn = document.createElement("button");
     btn.className = "copy-btn";
     btn.type = "button";

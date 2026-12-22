@@ -162,7 +162,7 @@ details .body p:first-child{margin-top:0}
 .demo{background:#fff;border:1px solid var(--line);border-radius:5px;padding:18px 20px 14px;margin:22px 0}
 .demo-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .demo-head .t{font-size:14px;font-weight:700;color:var(--ink2)}
-.demo-head .t span{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:8px}
+.demo-head .t .demo-hint{display:inline-block;font-weight:400;color:var(--muted);font-size:12.5px;margin-left:12px;white-space:nowrap}
 #areaSvg{width:100%;height:auto;display:block;touch-action:none}
 .demo-ctrl{display:flex;align-items:center;gap:14px;margin-top:10px}
 .demo-ctrl label{font-size:12.5px;color:var(--muted);white-space:nowrap;font-family:ui-monospace,Consolas,monospace}
@@ -308,7 +308,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 
   <div class="demo">
     <div class="demo-head">
-      <div class="t">面积函数 $\Phi(x)=\int_0^x f(t)\,\mathrm{d}t$<span>拖动滑块改变上限 x</span></div>
+      <div class="t">面积函数 $\Phi(x)=\int_0^x f(t)\,\mathrm{d}t$<span class="demo-hint">拖动滑块改变上限 x</span></div>
     </div>
     <svg id="areaSvg" viewBox="0 0 720 348" role="img" aria-label="变上限积分面积演示"></svg>
     <div class="demo-ctrl">
@@ -1118,15 +1118,16 @@ document.addEventListener("DOMContentLoaded", function () {
     areaLabel.textContent = "Φ(x)";
     var fLabel = el("text", {
       "font-size": 13, fill: "#2a5a74", "font-style": "italic",
-      "font-family": "Georgia,serif"
+      "font-family": "Georgia,serif",
+      "paint-order": "stroke", stroke: "#fbf8f2", "stroke-width": 3.2, "stroke-linejoin": "round"
     }, svg);
     fLabel.textContent = "y = f(t)";
     var xMark = el("text", {
       "font-size": 12.5, fill: "#a8402a", "text-anchor": "middle",
-      "font-family": "Georgia,serif", "font-style": "italic"
+      "font-family": "Georgia,serif", "font-style": "italic", "font-weight": 700,
+      "paint-order": "stroke", stroke: "#fbf8f2", "stroke-width": 3.2
     }, svg);
     xMark.textContent = "x";
-    el("text", { x: x0 - 6, y: y0 + 20, "font-size": 12.5, fill: "#8d8477", "text-anchor": "end", "font-family": "Georgia,serif", "font-style": "italic" }, svg).textContent = "a";
 
     var rX = document.getElementById("rX");
     var rF = document.getElementById("rF");
@@ -1172,11 +1173,11 @@ document.addEventListener("DOMContentLoaded", function () {
       areaLabel.setAttribute("y", Y(curveYAt(xv) * 0.42) + 18);
       if (xv < 0.6) areaLabel.setAttribute("opacity", 0);
 
-      fLabel.setAttribute("x", X(4.45));
-      fLabel.setAttribute("y", Y(f(4.45)) - 12);
+      fLabel.setAttribute("x", X(5.5));
+      fLabel.setAttribute("y", Y(2.92));
 
       xMark.setAttribute("x", X(xv));
-      xMark.setAttribute("y", y0 + 36);
+      xMark.setAttribute("y", y0 + 42);
 
       // 数值（梯形法数值积分）
       var M = 400, sum = 0;
